@@ -592,7 +592,7 @@ input[type=checkbox].lib-chk::before{display:none}
         <button type="button" role="tab" id="dtab-layers" aria-selected="false" aria-controls="layers-body" onclick="showDisplayTab('layers')">Couches</button>
       </div></div>
       <div class="radio-group" id="afficher-body" role="tabpanel" aria-labelledby="dtab-elements" style="margin-top:10px;">
-        <label><input type="checkbox" id="chk-3d" onchange="renderTimeline(); saveState()"/> Gantt en 3D</label>
+        <label><input type="checkbox" id="chk-3d" checked onchange="renderTimeline(); saveState()"/> Gantt en 3D</label>
         <label><input type="checkbox" id="chk-title" checked onchange="toggleTitle()"/> Titre planning</label>
         <label><input type="checkbox" id="chk-todayline" checked onchange="toggleTodayLineOptions(); renderTimeline(); saveState()"/> Ligne de temps</label>
           <div class="sub-options" id="todayline-sub">
@@ -2757,7 +2757,7 @@ function resetTimeScaleDefaults(){
 }
 function resetAfficherDefaults(){
   const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.checked=v; };
-  set('chk-3d', false); set('chk-title', true); set('chk-todayline', true); set('chk-todayline-vline', true); set('chk-todayline-hline', true); set('chk-todayline-circle', true); set('chk-todayline-date', false); set('chk-freezes', true); set('chk-holidays', false); set('chk-todayline-arrow', true); set('chk-taches-master', true); set('chk-lane-col', true); set('chk-dates', true); set('chk-task-label', true); set('chk-task-dash-dot', true); set('chk-jalons-master', true); set('chk-jalons-flags', true); set('chk-jalon-lines', true); set('chk-dash-dot', false);
+  set('chk-3d', true); set('chk-title', true); set('chk-todayline', true); set('chk-todayline-vline', true); set('chk-todayline-hline', true); set('chk-todayline-circle', true); set('chk-todayline-date', false); set('chk-freezes', true); set('chk-holidays', false); set('chk-todayline-arrow', true); set('chk-taches-master', true); set('chk-lane-col', true); set('chk-dates', true); set('chk-task-label', true); set('chk-task-dash-dot', true); set('chk-jalons-master', true); set('chk-jalons-flags', true); set('chk-jalon-lines', true); set('chk-dash-dot', false);
   const d=document.querySelector('input[name="dates-pos"][value="right"]'); if(d) d.checked=true;
   const t=document.querySelector('input[name="task-label-pos"][value="left"]'); if(t) t.checked=true;
   const fl=document.querySelector('input[name="flag-type"][value="big"]'); if(fl) fl.checked=true;
@@ -3274,7 +3274,7 @@ function restoreSidebar(s) {
   setChk('chk-title', s.showTitle);
   setChk('chk-lane-col', s.showLaneCol);
   laneColW=Math.min(400,Math.max(80,+s.laneColW||130)); { const e=document.getElementById('lane-col-w'); if(e) e.value=laneColW; const v=document.getElementById('lane-col-w-val'); if(v) v.textContent=laneColW; }
-  setChk('chk-3d', s.show3D ?? false);
+  setChk('chk-3d', s.show3D ?? true);
   setChk('chk-todayline', s.showTodayLine);
   setChk('chk-todayline-vline', s.showTodayLineVline ?? true);
   setChk('chk-todayline-hline', s.showTodayLineHline ?? true);
