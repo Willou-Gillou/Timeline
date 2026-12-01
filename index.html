@@ -2041,7 +2041,7 @@ function renderTimeline(){
   }
   // Mode « Texte » (début de période) : recule le début pour que le nom des tâches placé à gauche tienne sur une seule ligne, sans retour à la ligne ni troncature
   if(startOpt===3&&!_tlStartExtra&&showTaskLabel&&taskLabelPos==='left'&&showTachesMaster){
-    const W=VW-LL, T0=totalDays; let extra=0;
+    const W=VW-LL, T0=Math.round((new Date(rawMax.getFullYear(),rawMax.getMonth()+1,0)-minD)/86400000)+1; let extra=0; // durée de référence « Fin de mois » : le début ne dépend pas du choix de Fin
     lanes.forEach(l=>(l.tasks||[]).forEach(t=>{
       if(t.type!=='T'||!t.start||!t.end) return;
       const tw=Math.max(0,...String(t.title||'').split('\n').map(x=>_meas(x,TFONT)));
