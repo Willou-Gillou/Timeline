@@ -2022,6 +2022,12 @@ function renderTimeline(){
     }
     _tLayCache.set(task,c); return c;
   }
+  // Dates à droite des tâches : toujours visibles. Si l'une dépasse, la période affichée s'étend temporairement d'un mois (le choix de l'utilisateur n'est jamais modifié)
+  const dateRightX=(task,lay)=>{ const x1=dX(task.start), bw=Math.max(8,dX(task.end)-x1); return (showTaskLabel&&taskLabelPos==='right')?lay.labelX+lay.tw+12:x1+bw+6; };
+  if(showDates&&datesPos==='right'&&showTachesMaster&&!_tlAutoEnd&&endChosen!==1){
+    const dateOverflow=lanes.some(l=>(l.tasks||[]).some(t=>t.type==='T'&&t.start&&t.end&&dateRightX(t,taskLay(t))+taskLay(t).dw+4>VW));
+    if(dateOverflow){ _tlAutoEnd=true; try{ return renderTimeline(); } finally{ _tlAutoEnd=false; } }
+  }
   const _rowHCache=new Map();
   function getRowH(row){
     let v=_rowHCache.get(row); if(v!==undefined) return v;
@@ -2514,8 +2520,11 @@ function renderTimeline(){
               const dxEnd=Math.max(x1-16, LL+tLay2.dw+4);
               svg.appendChild(el('text',{x:dxEnd,y:by+bh/2+4,'text-anchor':'end','font-size':taskDateFontSize,fill:'#999'},tf));
             } else {
-              const dxStart=(showTaskLabel&&taskLabelPos==='right')?tLay2.labelX+tLay2.tw+12:x1+bw+6;
-              svg.appendChild(el('text',{x:dxStart,y:by+bh/2+4,'text-anchor':'start','font-size':taskDateFontSize,fill:'#999'},tf));
+              let dxStart=(showTaskLabel&&taskLabelPos==='right')?tLay2.labelX+tLay2.tw+12:x1+bw+6, dAnchor='start';
+              if(dxStart+tLay2.dw+4>VW){ // pas la place à droite (période déjà étendue au maximum) : la date passe à gauche de la barre, sinon est ramenée dans le cadre
+                if(x1-8-tLay2.dw>LL+4){ dxStart=x1-8; dAnchor='end'; } else dxStart=Math.max(LL+2,VW-4-tLay2.dw);
+              }
+              svg.appendChild(el('text',{x:dxStart,y:by+bh/2+4,'text-anchor':dAnchor,'font-size':taskDateFontSize,fill:'#999'},tf));
             }
           }
 
