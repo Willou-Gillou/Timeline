@@ -2004,7 +2004,7 @@ function renderTimeline(){
       c.dw=showDates?_meas(c.tf,DFONT):0;
       if(showTaskLabel){
         if(taskLabelPos==='inside'){
-          if(bw>=48){ const w=wrapTitle(task.title,bw-10); if(w.length<=3) c.lines=w; } // au-delà de 3 lignes, le nom reste tel quel (barre trop étroite)
+          if(bw>24) c.lines=wrapTitle(task.title,Math.max(14,bw-10)); // toujours à la ligne dans la barre : le texte reste dans le rectangle, la ligne s'agrandit au besoin
           c.need=c.lines.length>1?(c.lines.length*TLH+6)/0.55:0;
         } else if(taskLabelPos==='left'){
           const dl=(showDates&&datesPos==='left')?c.dw+26:0;
