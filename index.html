@@ -618,8 +618,8 @@ input[type=checkbox].lib-chk::before{display:none}
         <div class="sub-options" id="jalons-sub">
           <label class="adv"><input type="checkbox" id="chk-jalons-flags" checked onchange="renderTimeline(); saveState()" style="accent-color:#c0392b;"/> Drapeaux jalons</label>
           <div class="opt-sub-title">Type de drapeau</div>
-          <div class="seg"><label><input type="radio" name="flag-type" value="big" checked onchange="renderTimeline(); saveState()"/> Grand</label>
-          <label><input type="radio" name="flag-type" value="small" onchange="renderTimeline(); saveState()"/> Petit</label></div>
+          <div class="seg"><label><input type="radio" name="flag-type" value="big" onchange="renderTimeline(); saveState()"/> Grand</label>
+          <label><input type="radio" name="flag-type" value="small" checked onchange="renderTimeline(); saveState()"/> Petit</label></div>
           <label><input type="checkbox" id="chk-dash-dot" onchange="toggleDashDotOptions(); renderTimeline(); saveState()" style="accent-color:#c0392b;"/> Trait pointillé jalon</label>
           <div class="sub-options" id="dash-dot-sub" style="display:none;">
             <div class="seg"><label><input type="radio" name="dash-dot-end" value="jalon" checked onchange="renderTimeline(); saveState()"/> Au jalon</label>
@@ -777,7 +777,7 @@ input[type=checkbox].lib-chk::before{display:none}
     <h3 style="margin-bottom:10px;text-align:left;">Historique versions</h3>
     <div style="font-size:13px;line-height:1.5;color:#222;text-align:left;white-space:normal;">
             <div style="font-weight:700;margin:8px 0 6px;">V5.2:</div><ul style="margin:0 0 10px 18px;padding:0;">
-        <li>Modifié : « Gantt en 3D » est activé par défaut, ainsi que « Texte » pour le début et la fin de la période affichée.</li>
+        <li>Modifié : « Gantt en 3D » est activé par défaut, ainsi que « Texte » pour le début et la fin de la période affichée et le type « Petit drapeau » pour les jalons.</li>
         <li>Nouveau : mode « Texte » dans Période affichée / Début : le début recule pour que le nom des tâches placé à gauche ne soit ni tronqué ni renvoyé à la ligne.</li>
         <li>Nouveau : mode « Texte » dans Période affichée / Fin : la fin s'étend pour que les dates placées à droite des tâches soient toujours visibles. « 1er du mois » devient « 1er mois ».</li>
         <li>Modifié : quand le titre est dans la tâche, il passe toujours à la ligne automatiquement et reste dans le rectangle ; la ligne s'agrandit au besoin.</li>
@@ -2808,7 +2808,7 @@ function resetAfficherDefaults(){
   set('chk-3d', true); set('chk-title', true); set('chk-todayline', true); set('chk-todayline-vline', true); set('chk-todayline-hline', true); set('chk-todayline-circle', true); set('chk-todayline-date', false); set('chk-freezes', true); set('chk-holidays', false); set('chk-todayline-arrow', true); set('chk-taches-master', true); set('chk-lane-col', true); set('chk-dates', true); set('chk-task-label', true); set('chk-task-dash-dot', true); set('chk-jalons-master', true); set('chk-jalons-flags', true); set('chk-jalon-lines', true); set('chk-dash-dot', false);
   const d=document.querySelector('input[name="dates-pos"][value="right"]'); if(d) d.checked=true;
   const t=document.querySelector('input[name="task-label-pos"][value="left"]'); if(t) t.checked=true;
-  const fl=document.querySelector('input[name="flag-type"][value="big"]'); if(fl) fl.checked=true;
+  const fl=document.querySelector('input[name="flag-type"][value="small"]'); if(fl) fl.checked=true;
   const ts=document.querySelector('input[name="tl-start"][value="3"]'); if(ts) ts.checked=true;
   const jl=document.querySelector('input[name="jalon-line-pos"][value="last"]'); if(jl) jl.checked=true;
   { const lv=document.querySelector('input[name="lane-view"][value="col"]'); if(lv) lv.checked=true; const de=document.querySelector('input[name="dash-dot-end"][value="jalon"]'); if(de) de.checked=true; }
@@ -2818,7 +2818,7 @@ function resetAfficherDefaults(){
 function resetSizesDefaults(){
   taskRH = 24; jalonRH = 16; jalonS = 10; flagPadH = 6; flagPadV = 6; flagMastGap = 2; flagRowGap = 7; flagW = 1.5; lineW = 2; dashLen = 4; dashGap = 3; laneFontSize = 13; taskFontSize = 11; taskDateFontSize = 8; jalonFontSize = 11; jalonDateFontSize = 8; todayFontSize = 8; tMajorFontSize = 10; tMinorUpFontSize = 8.5; tMinorLblFontSize = 9; headerH = 36; sepMargin = 0; todayArrowSize = 4;
   phaseGap = 1; timelineGap = 8;
-  { const ft=document.querySelector('input[name="flag-type"][value="big"]'); if(ft) ft.checked=true; const dd=document.getElementById('chk-dash-dot'); if(dd) dd.checked=false; const de=document.querySelector('input[name="dash-dot-end"][value="jalon"]'); if(de) de.checked=true; toggleDashDotOptions(); const td=document.getElementById('chk-task-dash-dot'); if(td) td.checked=true; }
+  { const ft=document.querySelector('input[name="flag-type"][value="small"]'); if(ft) ft.checked=true; const dd=document.getElementById('chk-dash-dot'); if(dd) dd.checked=false; const de=document.querySelector('input[name="dash-dot-end"][value="jalon"]'); if(de) de.checked=true; toggleDashDotOptions(); const td=document.getElementById('chk-task-dash-dot'); if(td) td.checked=true; }
   laneColW = 130; { const e=document.getElementById('lane-col-w'); if(e) e.value=130; const v=document.getElementById('lane-col-w-val'); if(v) v.textContent=130; }
   document.getElementById('sep-margin-val').textContent=0; document.documentElement.style.setProperty('--sep-margin','0px'); document.getElementById('header-h-val').textContent=36; applyHeaderHeight(); const tas=document.getElementById('today-arrow-size-val'); if(tas) tas.textContent=4;
   const pairs=[['task-size-val',24],['jalon-size-val',16],['jalon-s-val',10],['flag-padh-val',6],['flag-padv-val',6],['flag-mast-gap-val',2],['lbl-flag-row-gap',7],['lbl-flag-w',1.5],['lbl-line-w',2],['dash-dash-val',4],['dash-gap-val',3],['lane-font-size-val',13],['task-font-size-val',11],['task-date-font-size-val',8],['jalon-font-size-val',11],['jalon-date-font-size-val',8],['today-font-size-val',8],['tmajor-font-size-val',10],['tminor-up-font-size-val',8.5],['tminor-lbl-font-size-val',9],['header-h-val',36],['sep-margin-val',0],['today-arrow-size-val',4],['phase-gap-val',6],['timeline-gap-val',8]];
@@ -2860,7 +2860,7 @@ function resetDefaults() {
    applyHeaderHeight();
   const cJalMaster=document.getElementById('chk-jalons-master'); if(cJalMaster) cJalMaster.checked = true;
   const cJalFlags=document.getElementById('chk-jalons-flags'); if(cJalFlags) cJalFlags.checked = true;
-  { const ft=document.querySelector('input[name="flag-type"][value="big"]'); if(ft) ft.checked=true; }
+  { const ft=document.querySelector('input[name="flag-type"][value="small"]'); if(ft) ft.checked=true; }
   const cDashDot=document.getElementById('chk-dash-dot'); if(cDashDot) cDashDot.checked = false;
   const cJalLines=document.getElementById('chk-jalon-lines'); if(cJalLines) cJalLines.checked = true;
   document.getElementById('chk-title').checked = true;
@@ -3147,7 +3147,7 @@ function saveState() {
     todayArrowSize,
     showJalonsMaster: document.getElementById('chk-jalons-master')?.checked,
     showJalonsFlags: document.getElementById('chk-jalons-flags')?.checked,
-    flagType: document.querySelector('input[name="flag-type"]:checked')?.value || 'big',
+    flagType: document.querySelector('input[name="flag-type"]:checked')?.value || 'small',
     showJalonLines: document.getElementById('chk-jalon-lines')?.checked,
     showDashDot: document.getElementById('chk-dash-dot')?.checked,
     timebarColor,
@@ -3225,7 +3225,7 @@ saveState._orig = function(){
       todayArrowSize,
       showJalonsMaster: document.getElementById('chk-jalons-master')?.checked,
       showJalonsFlags: document.getElementById('chk-jalons-flags')?.checked,
-      flagType: document.querySelector('input[name="flag-type"]:checked')?.value || 'big',
+      flagType: document.querySelector('input[name="flag-type"]:checked')?.value || 'small',
       showJalonLines: document.getElementById('chk-jalon-lines')?.checked,
       showDashDot: document.getElementById('chk-dash-dot')?.checked,
       timebarColor,
@@ -3333,7 +3333,7 @@ function restoreSidebar(s) {
   setChk('chk-todayline-arrow', s.showTodayLineArrow ?? true);
   setChk('chk-jalons-master', s.showJalonsMaster ?? true);
   setChk('chk-jalons-flags', s.showJalonsFlags ?? true);
-  { const ft=document.querySelector('input[name="flag-type"][value="'+(s.flagType==='small'?'small':'big')+'"]'); if(ft) ft.checked=true; }
+  { const ft=document.querySelector('input[name="flag-type"][value="'+(s.flagType==='big'?'big':'small')+'"]'); if(ft) ft.checked=true; }
   setChk('chk-jalon-lines', s.showJalonLines ?? true);
   setChk('chk-dash-dot', s.showDashDot ?? false);
   setChk('chk-taches-master', s.showTachesMaster ?? true);
