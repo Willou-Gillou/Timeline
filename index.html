@@ -261,6 +261,7 @@ body.no-sb-anim .sidebar, body.no-sb-anim .main { transition:none !important; }
 .seg.seg-v { flex-direction:column; }
 .seg.seg-v label { justify-content:flex-start; padding:0 10px; min-height:30px; }
 .seg3 label { padding:0 3px; font-size:11.5px; }
+.seg4 label { padding:0 2px; font-size:11px; }
 .ts-unit label { flex:1 1 auto; padding:0 3px; font-size:11.5px; }
 .pane-hidden { display:none !important; }
 /* Boutons et champs */
@@ -567,10 +568,11 @@ input[type=checkbox].lib-chk::before{display:none}
         <div class="ts-block">
           <div class="ts-title first">Période affichée</div>
           <div class="fld"><div class="ts-sub">Début</div>
-            <div class="radio-group seg seg3">
-              <label title="Début du premier mois"><input type="radio" name="tl-start" value="0" onchange="renderTimeline(); saveState()"/> 1er du mois</label>
+            <div class="radio-group seg seg3 seg4">
+              <label title="Début du premier mois"><input type="radio" name="tl-start" value="0" onchange="renderTimeline(); saveState()"/> 1er mois</label>
               <label title="Début du mois précédent"><input type="radio" name="tl-start" value="1" checked onchange="renderTimeline(); saveState()"/> Mois − 1</label>
               <label title="Début de l'avant-dernier mois avant le planning"><input type="radio" name="tl-start" value="2" onchange="renderTimeline(); saveState()"/> Mois − 2</label>
+              <label title="Le début s'ajuste pour que le nom des tâches placé à gauche ne soit ni tronqué ni renvoyé à la ligne"><input type="radio" name="tl-start" value="3" onchange="renderTimeline(); saveState()"/> Texte</label>
             </div>
           </div>
           <div class="fld"><div class="ts-sub">Fin</div>
@@ -1818,7 +1820,7 @@ function computeLaneRows(lane){
 }
 
 // ═══ RENDER TIMELINE ═════════════════════════════════════════
-let _tlAutoEnd=false;
+let _tlAutoEnd=false, _tlStartExtra=0;
 // ═══ SUPERPOSITION (ordre des calques, de l'arrière-plan vers le premier plan) ═══
 const LAYER_DEFAULT=['pha','act','bar','frz','jal'];
 const LAYER_LABELS={bar:['Barre de temps','Fond, graduations et ligne du jour'],jal:['Jalons','Mâts, drapeaux et losanges'],pha:['Phases','Bandeaux de phase (visible en mode liste)'],act:['Activités','Barres, noms et dates'],frz:['Périodes de gel','Bandeaux, colonnes et jours fériés']};
@@ -1892,7 +1894,8 @@ function renderTimeline(){
   const startOpt=+document.querySelector('input[name="tl-start"]:checked').value;
   const endOpt=_tlAutoEnd?1:+document.querySelector('input[name="tl-end"]:checked').value;
   const endChosen=+document.querySelector('input[name="tl-end"]:checked').value;
-  let minD=new Date(rawMin.getFullYear(),rawMin.getMonth()-Math.max(0,startOpt||0),1);
+  let minD=new Date(rawMin.getFullYear(),rawMin.getMonth()-(startOpt===3?0:Math.max(0,startOpt||0)),1);
+  if(startOpt===3&&_tlStartExtra>0){ const t0=new Date(minD.getTime()-_tlStartExtra*86400000); minD=new Date(t0.getFullYear(),t0.getMonth(),1); } // mode « Texte » : début reculé pour loger les noms de tâches à gauche
   let maxD=endOpt===2?new Date(rawMax):endOpt===0?new Date(rawMax.getFullYear(),rawMax.getMonth()+1,0):new Date(rawMax.getFullYear(),rawMax.getMonth()+2,0);
 
   const totalDays=Math.round((maxD-minD)/86400000)+1;
@@ -2024,6 +2027,20 @@ function renderTimeline(){
       }
     }
     _tLayCache.set(task,c); return c;
+  }
+  // Mode « Texte » (début de période) : recule le début pour que le nom des tâches placé à gauche tienne sur une seule ligne, sans retour à la ligne ni troncature
+  if(startOpt===3&&!_tlStartExtra&&showTaskLabel&&taskLabelPos==='left'&&showTachesMaster){
+    const W=VW-LL, T0=totalDays; let extra=0;
+    lanes.forEach(l=>(l.tasks||[]).forEach(t=>{
+      if(t.type!=='T'||!t.start||!t.end) return;
+      const tw=Math.max(0,...String(t.title||'').split('\n').map(x=>_meas(x,TFONT)));
+      const dl=showDates&&datesPos==='left'?_meas(`${fmtLabel(parseD(t.start))} - ${fmtLabel(parseD(t.end))}`,DFONT)+26:0;
+      const need=22+tw+dl, d=(parseD(t.start)-minD)/86400000;
+      if(need>=W-20) return; // nom plus large que le planning : on ne peut pas le loger
+      const e=(need*T0-d*W)/(W-need); if(e>extra) extra=e;
+    }));
+    extra=Math.min(Math.ceil(extra),730);
+    if(extra>0){ _tlStartExtra=extra; try{ return renderTimeline(); } finally{ _tlStartExtra=0; } }
   }
   // Dates à droite des tâches : toujours visibles. Si l'une dépasse, la période affichée s'étend temporairement d'un mois (le choix de l'utilisateur n'est jamais modifié)
   const dateRightX=(task,lay)=>{ const x1=dX(task.start), bw=Math.max(8,dX(task.end)-x1); return (showTaskLabel&&taskLabelPos==='right')?lay.labelX+lay.tw+12:x1+bw+6; };
