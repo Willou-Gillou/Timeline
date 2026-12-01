@@ -536,20 +536,20 @@ input[type=checkbox].lib-chk::before{display:none}
       <div class="sec-head c-scale" onclick="toggleSidebarScroll()" title="Cliquer : aller à « Affichage » / revenir en haut" style="cursor:pointer;"><h3>Échelle de temps</h3><button type="button" id="sb-pin" class="sb-pin" onclick="event.stopPropagation();toggleSidebar()" title="Épingler le menu (il reste ouvert) / le laisser se masquer automatiquement" aria-label="Épingler le menu" aria-pressed="true"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></svg></button></div>
       <div class="sec-body" id="time-scale-body">
         <div class="ts-block">
-          <div class="ts-title first" id="ts-unit-lbl">Unité de la graduation</div>
+          <div id="ts-count-wrap">
+            <div class="ts-title first" id="ts-count-lbl">Repères</div>
+            <div class="seg" role="radiogroup" aria-labelledby="ts-count-lbl">
+              <label title="Dates réelles du calendrier"><input type="radio" name="scale-count" value="cal" checked onchange="onScaleCountChange(this.value)"/> Calendrier</label>
+              <label title="Numéroté depuis le début du planning (S1, S2…)"><input type="radio" name="scale-count" value="num" onchange="onScaleCountChange(this.value)"/> Numéroté</label>
+            </div>
+          </div>
+          <div class="ts-title" id="ts-unit-lbl">Unité de la graduation</div>
           <div class="seg ts-unit" role="radiogroup" aria-labelledby="ts-unit-lbl">
             <label><input type="radio" name="scale-unit" value="day" onchange="onScaleUnitChange(this.value)"/> Jour</label>
             <label><input type="radio" name="scale-unit" value="week" checked onchange="onScaleUnitChange(this.value)"/> Semaine</label>
             <label><input type="radio" name="scale-unit" value="month" onchange="onScaleUnitChange(this.value)"/> Mois</label>
             <label><input type="radio" name="scale-unit" value="quarter" onchange="onScaleUnitChange(this.value)"/> Trimestre</label>
             <label><input type="radio" name="scale-unit" value="year" onchange="onScaleUnitChange(this.value)"/> Année</label>
-          </div>
-          <div id="ts-count-wrap">
-            <div class="ts-title" id="ts-count-lbl">Repères</div>
-            <div class="seg" role="radiogroup" aria-labelledby="ts-count-lbl">
-              <label title="Dates réelles du calendrier"><input type="radio" name="scale-count" value="cal" checked onchange="onScaleCountChange(this.value)"/> Calendrier</label>
-              <label title="Numéroté depuis le début du planning (S1, S2…)"><input type="radio" name="scale-count" value="num" onchange="onScaleCountChange(this.value)"/> Numéroté</label>
-            </div>
           </div>
           <div id="day-step-wrap" style="display:none;">
             <div class="ts-title">Un jour sur</div>
@@ -780,6 +780,7 @@ input[type=checkbox].lib-chk::before{display:none}
         <li>Modifié : quand le titre est dans la tâche, il passe toujours à la ligne automatiquement et reste dans le rectangle ; la ligne s'agrandit au besoin.</li>
         <li>Modifié : barre du haut : le menu disquette propose « Enregistrer dans la bibliothèque (cache) » ; nouveau bouton disquette LOCAL (Exporter macroplanning, fichier JSON) ; fenêtre « Nom de la sauvegarde locale », fermée par Échap.</li>
         <li>Modifié : libellés sous les icônes de la barre du haut : OUVRIR, CACHE, LOCAL, EXPORT, AGENTS ; EXPORT, IMPORT, DIAG, REINIT, DECO ; GUIDE, VERSIONS. Les titres de groupes Planning, Réglages et Aide sont retirés.</li>
+        <li>Modifié : dans l'échelle de temps, « Repères » passe en premier ; « Numéroté » fonctionne désormais pour toutes les unités (Jour, Semaine, Mois, Trimestre, Année).</li>
       </ul>
             <div style="font-weight:700;margin:8px 0 6px;">V5.1:</div><ul style="margin:0 0 10px 18px;padding:0;">
         <li>Nouveau : bibliothèque de plannings dans le cache du navigateur (bouton Ouvrir la bibliothèque) : dossiers, versions, recherche, corbeille, modèles prédéfinis, export et import avec détection des conflits.</li>
@@ -1075,13 +1076,16 @@ function toggleSidebarSave(){
   const hh=parseFloat(getComputedStyle(sb).getPropertyValue('--head-h'))||44, body=document.getElementById('display-body');
   sb.scrollTo({top:Math.max(0,body.offsetTop-sb.offsetTop-2*hh),behavior:'smooth'});
 }
-// ── Échelle de temps : unité + repères ↔ scaleIdx (0 J, 1 J-i, 2 S, 3 S-i, 4 M, 5 M-i, 6 Trim, 7 An)
+// ── Échelle de temps : unité + repères ↔ scaleIdx (0 J, 1 J-i, 2 S, 3 S-i, 4 M, 5 M-i, 6 Trim, 7 An, 8 Trim-i, 9 An-i)
 let _scaleNum=false;
 const SCALE_BASE={day:0,week:2,month:4,quarter:6,year:7};
-function scaleUnit(i){ i=(i===undefined?scaleIdx:i); return i<=1?'day':i<=3?'week':i<=5?'month':i===6?'quarter':'year'; }
+const SCALE_NUM={day:1,week:3,month:5,quarter:8,year:9};
+function scaleUnit(i){ i=(i===undefined?scaleIdx:i); return i<=1?'day':i<=3?'week':i<=5?'month':(i===6||i===8)?'quarter':'year'; }
+function scaleIsNum(i){ i=(i===undefined?scaleIdx:i); return i<=5?(i%2===1):i>=8; }
+function scaleIndexFor(u,num){ return num?SCALE_NUM[u]:SCALE_BASE[u]; }
 function updateScaleSample(){
   const box=document.getElementById('ts-sample'); if(!box) return;
-  const u=scaleUnit(), num=(scaleIdx<=5&&scaleIdx%2===1), p2=n=>String(n).padStart(2,'0');
+  const u=scaleUnit(), num=scaleIsNum(), p2=n=>String(n).padStart(2,'0');
   let d=null; try{ lanes.forEach(l=>l.tasks.forEach(t=>{ if(t.start&&validISO(t.start)){ const x=parseD(t.start); if(!d||x<d) d=x; } })); }catch(e){}
   d=d?new Date(d):new Date(); d.setHours(0,0,0,0);
   let out=[];
@@ -1094,23 +1098,23 @@ function updateScaleSample(){
   } else if(u==='month'){
     for(let k=0;k<3;k++){ const x=new Date(d.getFullYear(),d.getMonth()+k,1); out.push(num?('Mois '+p2(k+1)):(MONTHS[x.getMonth()]+' '+x.getFullYear())); }
   } else if(u==='quarter'){
-    for(let k=0;k<3;k++){ const x=new Date(d.getFullYear(),Math.floor(d.getMonth()/3)*3+3*k,1); out.push('T'+(Math.floor(x.getMonth()/3)+1)+' '+x.getFullYear()); }
+    for(let k=0;k<3;k++){ const x=new Date(d.getFullYear(),Math.floor(d.getMonth()/3)*3+3*k,1); out.push(num?('T'+p2(k+1)):('T'+(Math.floor(x.getMonth()/3)+1)+' '+x.getFullYear())); }
   } else {
-    for(let k=0;k<3;k++) out.push(String(d.getFullYear()+k));
+    for(let k=0;k<3;k++) out.push(num?('An '+p2(k+1)):String(d.getFullYear()+k));
   }
   box.innerHTML='Exemple\u00a0: <b>'+out.join(' · ')+'</b>';
 }
 function applyScaleUI(){
-  const u=scaleUnit(), countable=(u==='day'||u==='week'||u==='month');
-  if(countable) _scaleNum=(scaleIdx%2===1);
+  const u=scaleUnit(), countable=true;
+  _scaleNum=scaleIsNum();
   document.querySelectorAll('input[name="scale-unit"]').forEach(r=>{ r.checked=(r.value===u); });
   document.querySelectorAll('input[name="scale-count"]').forEach(r=>{ r.checked=(r.value===(_scaleNum?'num':'cal')); });
   const cw=document.getElementById('ts-count-wrap'); if(cw) cw.style.display=countable?'':'none';
   updateDayStepVisibility(); updateScaleSample();
 }
 function setScale(i){ scaleIdx=i; applyScaleUI(); saveState(); renderTimeline(); }
-function onScaleUnitChange(unit){ const base=SCALE_BASE[unit]; if(base===undefined) return; setScale(base+((unit==='day'||unit==='week'||unit==='month')&&_scaleNum?1:0)); }
-function onScaleCountChange(v){ _scaleNum=(v==='num'); const u=scaleUnit(); if(SCALE_BASE[u]===undefined||u==='quarter'||u==='year') return; setScale(SCALE_BASE[u]+(_scaleNum?1:0)); }
+function onScaleUnitChange(unit){ if(SCALE_BASE[unit]===undefined) return; setScale(scaleIndexFor(unit,_scaleNum)); }
+function onScaleCountChange(v){ _scaleNum=(v==='num'); const u=scaleUnit(); if(SCALE_BASE[u]===undefined) return; setScale(scaleIndexFor(u,_scaleNum)); }
 function applyTimeScaleDefaults(){
   scaleIdx=2; _scaleNum=false;
   document.querySelectorAll('input[name="day-step"]').forEach(r=>{ r.checked=(r.value==='5'); });
@@ -2140,17 +2144,19 @@ function renderTimeline(){
     } else if(sc===4){ cur=new Date(minD);cur.setDate(1); while(cur<=maxD){majorTick(dX(cur),MONTHS[cur.getMonth()]+' '+cur.getFullYear());cur.setMonth(cur.getMonth()+1);}
     } else if(sc===5){ const isoSM=new Date(rawMin.getFullYear(),rawMin.getMonth(),1); cur=new Date(minD);cur.setDate(1); while(cur<=maxD){const mn=Math.round((cur.getFullYear()-isoSM.getFullYear())*12+(cur.getMonth()-isoSM.getMonth()))+1;if(mn>=1)majorTick(dX(cur),'Mois '+String(mn).padStart(2,'0'));cur.setMonth(cur.getMonth()+1);}
     } else if(sc===6){ cur=new Date(minD);cur.setDate(1);cur.setMonth(Math.floor(cur.getMonth()/3)*3); while(cur<=maxD){majorTick(dX(cur),'T'+(Math.floor(cur.getMonth()/3)+1)+' '+cur.getFullYear());cur.setMonth(cur.getMonth()+3);}
+    } else if(sc===8){ const q0=rawMin.getFullYear()*4+Math.floor(rawMin.getMonth()/3); cur=new Date(minD);cur.setDate(1);cur.setMonth(Math.floor(cur.getMonth()/3)*3); while(cur<=maxD){const qn=cur.getFullYear()*4+Math.floor(cur.getMonth()/3)-q0+1;if(qn>=1)majorTick(dX(cur),'Trim. '+String(qn).padStart(2,'0'));cur.setMonth(cur.getMonth()+3);}
     } else {
       // Échelle Année : 1ère année visible affichée sur la même ligne que les suivantes
-      const firstVisibleYearLbl=String(minD.getFullYear());
-      if(minD.getMonth()!==0 || minD.getDate()!==1){
+      const yNum=(sc===9);
+      const firstVisibleYearLbl=yNum?('An '+String(minD.getFullYear()-rawMin.getFullYear()+1).padStart(2,'0')):String(minD.getFullYear());
+      if((minD.getMonth()!==0 || minD.getDate()!==1) && (!yNum || minD.getFullYear()>=rawMin.getFullYear())){
         timebarGroup.appendChild(el('text',{x:LL+3,y:MA+14,fill:'white','font-size':tMajorFontSize,'font-weight':'bold'},firstVisibleYearLbl));
       }
       cur=new Date(minD.getFullYear(),0,1);
       while(cur<=maxD){
         const yx=dX(cur);
-        const yrLbl=String(cur.getFullYear());
-        if(yx>=LL) majorTick(yx,yrLbl);
+        const yrLbl=yNum?('An '+String(cur.getFullYear()-rawMin.getFullYear()+1).padStart(2,'0')):String(cur.getFullYear());
+        if(yx>=LL && (!yNum || cur.getFullYear()>=rawMin.getFullYear())) majorTick(yx,yrLbl);
         cur.setFullYear(cur.getFullYear()+1);
       }
     }
@@ -2218,6 +2224,8 @@ function renderTimeline(){
       if(sc===1){const isoSD=new Date(rawMin);isoSD.setHours(0,0,0,0);const md=parseD(getTask(m.laneId,m.taskId).end||getTask(m.laneId,m.taskId).start);mDateLbl='J'+String(Math.round((md-isoSD)/86400000)+1).padStart(2,'0');}
       else if(sc===3){const isoSW=new Date(rawMin);isoSW.setHours(0,0,0,0);const dw=isoSW.getDay();isoSW.setDate(isoSW.getDate()-(dw===0?6:dw-1));const md=parseD(getTask(m.laneId,m.taskId).end||getTask(m.laneId,m.taskId).start);const mdw=new Date(md);const dw2=mdw.getDay();mdw.setDate(mdw.getDate()-(dw2===0?6:dw2-1));mDateLbl='S'+String(Math.round((mdw-isoSW)/86400000/7)+1).padStart(2,'0');}
       else if(sc===5){const isoSM=new Date(rawMin.getFullYear(),rawMin.getMonth(),1);const md=parseD(getTask(m.laneId,m.taskId).end||getTask(m.laneId,m.taskId).start);mDateLbl='M'+String(Math.round((md.getFullYear()-isoSM.getFullYear())*12+(md.getMonth()-isoSM.getMonth()))+1).padStart(2,'0');}
+      else if(sc===8){const md=parseD(getTask(m.laneId,m.taskId).end||getTask(m.laneId,m.taskId).start);mDateLbl='T'+String((md.getFullYear()*4+Math.floor(md.getMonth()/3))-(rawMin.getFullYear()*4+Math.floor(rawMin.getMonth()/3))+1).padStart(2,'0');}
+      else if(sc===9){const md=parseD(getTask(m.laneId,m.taskId).end||getTask(m.laneId,m.taskId).start);mDateLbl='A'+String(md.getFullYear()-rawMin.getFullYear()+1).padStart(2,'0');}
       else mDateLbl=m.date;
       flagGroup.appendChild(smallFlag?el('text',{x:m.x+SF_G+SF_PW+5,y:labelY+lh-2,'text-anchor':'start','font-size':jalonDateFontSize,fill:'#666','pointer-events':'none'},mDateLbl):el('text',{x:m.x+lw/2,y:labelY+lh-3,'text-anchor':'middle','font-size':jalonDateFontSize,fill:'#999'},mDateLbl));
     }
