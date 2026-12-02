@@ -783,7 +783,7 @@ input[type=checkbox].lib-chk::before{display:none}
         <li>Modifié : dans l'échelle de temps, « Repères » passe en premier ; « Numéroté » fonctionne désormais pour toutes les unités (Jour, Semaine, Mois, Trimestre, Année).</li>
         <li>Modifié : en repères numérotés par mois, chaque mois porte « Mois XX » ; quand la place manque, le numéro passe à la ligne sous « Mois » et la police se réduit au besoin.</li>
         <li>Nouveau : un clic court sur le rectangle d'une tâche ouvre une fenêtre, comme pour une période de gel, pour modifier son titre, ses dates et sa couleur, ou la supprimer (elle se ferme au clic ailleurs ou avec Échap) ; un glisser déplace toujours la tâche.</li>
-        <li>Nouveau : depuis la vue Gantt, une tâche se déplace verticalement, y compris vers une autre phase, avec la poignée ⠿ à sa gauche (la phase cible s'entoure en pointillés ; la tâche s'insère à la hauteur du dépôt et garde ses dates). Le rectangle ne se déplace qu'horizontalement.</li>
+        <li>Nouveau : depuis la vue Gantt, une tâche se déplace verticalement, y compris vers une autre phase, avec la poignée ⠿ à sa gauche (la tâche s'intercale en direct à la hauteur du pointeur et garde ses dates). Le rectangle ne se déplace qu'horizontalement.</li>
         <li>Nouveau : les fenêtres d'une tâche et d'une période de gel ont un bouton « Dupliquer » : la tâche copiée se place juste dessous, aux mêmes dates ; le gel copié démarre le lendemain du gel d'origine, avec la même durée.</li>
         <li>Nouveau : les fenêtres d'une tâche et d'une période de gel affichent le jour de la semaine à côté de « Début » et « Fin ».</li>
         <li>Modifié : la suppression d'une période de gel demande confirmation quand « Demander confirmation avant suppression » est coché (Maj + clic supprime directement).</li>
@@ -1855,15 +1855,6 @@ function tlShowTaskPop(ev,laneId,taskId){
 document.addEventListener('pointerdown',e=>{ const p=document.getElementById('task-pop'); if(p&&!p.contains(e.target)) tlHideTaskPop(); },true);
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') tlHideTaskPop(); });
 
-function tlMoveTaskToLane(srcId,taskId,dstId,dropY){
-  const src=getLane(srcId), dst=getLane(dstId), tk=getTask(srcId,taskId);
-  if(!src||!dst||!tk||src===dst) return false;
-  src.tasks=src.tasks.filter(x=>x!==tk); tlSel.keys.delete(selK(srcId,taskId));
-  const nb=tlBoxes.filter(b=>b.laneId===dst.id&&b.y0>dropY).sort((a,b)=>a.y0-b.y0)[0]; const at=nb?dst.tasks.findIndex(x=>x.id===nb.taskId):-1;
-  if(at>=0) dst.tasks.splice(at,0,tk); else dst.tasks.push(tk);
-  if(dst.tasks.filter(x=>x.id===tk.id).length>1) tk.id=Math.max(0,...dst.tasks.map(x=>+x.id||0))+1;
-  window._tlDropLane=null; renderData(); renderTimeline(); saveState(); return true;
-}
 function tlPointerUp(e){ try{if(tlDrag){const tip=document.getElementById('drag-tip'); if(tip) tip.style.display='none'; const _click=!tlDrag.moved&&(tlDrag.mode==='move'||tlDrag.mode==='move-group'), _ln=tlDrag.laneId, _tk=tlDrag.taskId; window._tlDropLane=null;
     renderData(); if(tlDrag.mode==='move-group') saveState(); tlDrag=null; if(_click&&e&&e.clientX!==undefined) tlShowTaskPop(e,_ln,_tk);}
 
@@ -2311,7 +2302,6 @@ function renderTimeline(){
     const laneH=laneHeightOf(lane);
     const lc=lane.color||'#2c3e50';
     svg.appendChild(el('rect',{x:LL,y:rowY,width:VW-LL,height:laneH,fill:li%2===0?'#fff':'#f8f8f8','data-band':'1'}));
-    if(window._tlDropLane===lane.id) svg.appendChild(el('rect',{x:LL+1,y:rowY+1,width:VW-LL-2,height:laneH-2,fill:'rgba(41,128,185,0.10)',stroke:'#2980b9','stroke-width':2,'stroke-dasharray':'6 4','pointer-events':'none'}));
     const laneColorRect=el('rect',{x:0,y:rowY,width:listMode?VW:LL,height:listMode?PHH:laneH,fill:lc});
     const _cyTop=listMode?rowY+PHH/2:rowY+8, _cyBot=listMode?rowY+PHH/2:rowY+laneH-8;
         const phaseHeaderG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
@@ -2650,31 +2640,20 @@ function renderTimeline(){
           reEl.style.touchAction='none';
           reEl.addEventListener('pointerdown',e=>{
             e.stopPropagation(); e.preventDefault();
-            let ly=e.clientY;
-            const se=document.getElementById('tl-svg');
-            const sc3=se.getBoundingClientRect().height/VH;
-            let dropL=null, dropY=0; const y0g=e.clientY;
+            const se=document.getElementById('tl-svg'); let curLane=lane.id, changed=false;
             const mH=ev=>{
-              const sr=se.getBoundingClientRect(); const yy=(ev.clientY-sr.top)*(VH/(sr.height||1)); const bd=tlBands.find(b=>yy>=b.y0&&yy<b.y1); const nd=(bd&&bd.laneId!==lane.id)?bd.laneId:null;
-              if(nd!==dropL){ dropL=nd; window._tlDropLane=nd; dropY=yy; renderTimeline(); } dropY=yy;
-              if(dropL) return;
-              const dy=ev.clientY-ly;
-              if(Math.abs(dy)>RH*sc3*0.5){
-                const dir=dy>0?1:-1;
-                // Travailler uniquement sur les tâches T dans l'ordre
-                const tasksT=lane.tasks.filter(t=>t.type==='T');
-                const idxT=tasksT.findIndex(t=>t.id===task.id);
-                const niT=idxT+dir;
-                if(niT>=0 && niT<tasksT.length){
-                  // Permuter dans lane.tasks
-                  const iA=lane.tasks.findIndex(t=>t.id===tasksT[idxT].id);
-                  const iB=lane.tasks.findIndex(t=>t.id===tasksT[niT].id);
-                  [lane.tasks[iA],lane.tasks[iB]]=[lane.tasks[iB],lane.tasks[iA]];
-                  ly=ev.clientY; renderTimeline();
-                }
-              }
+              const sr=se.getBoundingClientRect(); const yy=(ev.clientY-sr.top)*(tlVBh/(sr.height||1));
+              const bd=tlBands.find(b=>yy>=b.y0&&yy<b.y1); if(!bd) return;
+              const dst=getLane(bd.laneId), src=getLane(curLane), tk=src&&src.tasks.find(x=>x.id===task.id); if(!dst||!tk) return;
+              const others=tlBoxes.filter(b=>b.laneId===dst.id&&b.taskId!==task.id&&(dst.tasks.find(x=>x.id===b.taskId)||{}).type==='T');
+              const nb=others.filter(b=>(b.y0+b.y1)/2>yy).sort((a,b)=>a.y0-b.y0)[0];
+              const arr=dst.tasks.filter(x=>x!==tk); const at=nb?arr.findIndex(x=>x.id===nb.taskId):-1;
+              arr.splice(at>=0?at:arr.length,0,tk);
+              if(dst===src && arr.every((x,i)=>x===dst.tasks[i])) return;
+              if(dst!==src){ src.tasks=src.tasks.filter(x=>x!==tk); tlSel.keys.delete(selK(src.id,tk.id)); if(arr.some(x=>x!==tk&&x.id===tk.id)) tk.id=Math.max(0,...arr.map(x=>+x.id||0))+1; }
+              dst.tasks=arr; curLane=dst.id; changed=true; renderTimeline();
             };
-            const uH=()=>{try{ window._tlDropLane=null; if(dropL&&tlMoveTaskToLane(lane.id,task.id,dropL,dropY)){} else { if(dropL) renderTimeline(); renderData(); } }finally{document.removeEventListener('pointermove',mH);document.removeEventListener('pointerup',uH);}};
+            const uH=()=>{try{ renderData(); if(changed) saveState(); }finally{document.removeEventListener('pointermove',mH);document.removeEventListener('pointerup',uH);}};
             document.addEventListener('pointermove',mH); document.addEventListener('pointerup',uH);
           });
           taskHeaderG.appendChild(reEl);
