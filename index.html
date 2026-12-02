@@ -722,7 +722,7 @@ input[type=checkbox].lib-chk::before{display:none}
       <div class="sec-head c-lib"><h3>Préférences</h3></div>
       <div class="sec-body" id="lib-sb-body">
         <div class="radio-group" id="lib-sb-opts" style="gap:0">
-          <label><input type="checkbox" id="opt-lib-auto" checked onchange="libSetOpt('auto',this.checked)"/> Enregistrer automatiquement</label>
+          <label><input type="checkbox" id="opt-lib-auto" checked onchange="libSetOpt('auto',this.checked)"/> Enregistrement auto (en cache)</label>
           <label><input type="checkbox" id="opt-lib-add" checked onchange="libSetOpt('addOnOpen',this.checked)"/> Ajouter à la bibliothèque les fichiers JSON ouverts</label>
           <label><input type="checkbox" id="opt-confirm-del" checked onchange="setConfirmDel(this.checked)"/> Demander confirmation avant suppression</label>
         </div>
@@ -778,6 +778,7 @@ input[type=checkbox].lib-chk::before{display:none}
         <li>Modifié : en « Auto » pour le début de période, le premier élément s'affiche juste après le texte de tâche le plus long, sans saut de mois, y compris lorsqu'on recule une tâche ou un jalon dans le passé (plus de recalage au 1er du mois précédent). Un jalon glissé avant la première tâche étend la période affichée, mais ne passe jamais à gauche de l'emplacement le plus à gauche possible des tâches de sa propre phase.</li>
         <li>Modifié : en « Auto » pour la fin de période, la fin d'affichage correspond à la date à laquelle le texte ou les dates les plus longs d'une tâche ou d'un jalon sont pleinement visibles (au jour près, sans saut de mois).</li>
         <li>Modifié : l'icône d'enregistrement local (LOCAL) affiche une flèche vers le bas en bas à droite de la disquette.</li>
+        <li>Modifié : dans Préférences, « Enregistrer automatiquement » devient « Enregistrement auto (en cache) ».</li>
         <li>Nouveau : mode « Auto » dans Période affichée / Début : le début recule pour que le nom des tâches placé à gauche ne soit ni tronqué ni renvoyé à la ligne.</li>
         <li>Nouveau : mode « Auto » dans Période affichée / Fin : la fin s'étend pour que les dates placées à droite des tâches soient toujours visibles. « 1er du mois » devient « 1er mois ».</li>
         <li>Modifié : quand le titre est dans la tâche, il passe toujours à la ligne automatiquement et reste dans le rectangle ; la ligne s'agrandit au besoin.</li>
