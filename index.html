@@ -775,7 +775,7 @@ input[type=checkbox].lib-chk::before{display:none}
     <div style="font-size:13px;line-height:1.5;color:#222;text-align:left;white-space:normal;">
             <div style="font-weight:700;margin:8px 0 6px;">V5.2:</div><ul style="margin:0 0 10px 18px;padding:0;">
         <li>Modifié : « Gantt en 3D » est activé par défaut, ainsi que « Auto » pour le début et la fin de la période affichée et le type « Petit drapeau » pour les jalons.</li>
-        <li>Modifié : en « Auto » pour le début de période, le premier élément s'affiche juste après le texte de tâche le plus long, sans saut de mois, y compris lorsqu'on recule une tâche ou un jalon dans le passé (plus de recalage au 1er du mois précédent). En « Auto », un jalon ne peut pas être glissé avant la tâche la plus à gauche de sa phase.</li>
+        <li>Modifié : en « Auto » pour le début de période, le premier élément s'affiche juste après le texte de tâche le plus long, sans saut de mois, y compris lorsqu'on recule une tâche ou un jalon dans le passé (plus de recalage au 1er du mois précédent). Un jalon glissé avant la première tâche de sa phase étend la période affichée.</li>
         <li>Nouveau : mode « Auto » dans Période affichée / Début : le début recule pour que le nom des tâches placé à gauche ne soit ni tronqué ni renvoyé à la ligne.</li>
         <li>Nouveau : mode « Auto » dans Période affichée / Fin : la fin s'étend pour que les dates placées à droite des tâches soient toujours visibles. « 1er du mois » devient « 1er mois ».</li>
         <li>Modifié : quand le titre est dans la tâche, il passe toujours à la ligne automatiquement et reste dans le rectangle ; la ligne s'agrandit au besoin.</li>
@@ -1808,7 +1808,6 @@ function tlPointerMove(e){
   else if(tlDrag.mode==='resize-r'){const ne=addDays(parseD(tlDrag.origEnd),dd);if(ne>parseD(t.start))t.end=fmt(ne);}
   else if(tlDrag.mode==='resize-l'){const ns=addDays(parseD(tlDrag.origStart),dd);if(ns<parseD(t.end))t.start=fmt(ns);}
   else if(tlDrag.mode==='move-milestone'){let nd=addDays(parseD(tlDrag.origEnd),dd);
-    if(+document.querySelector('input[name="tl-start"]:checked').value===3){ const ln=lanes.find(l=>l.id===tlDrag.laneId); const ss=ln?(ln.tasks||[]).filter(x=>x.type==='T'&&validISO(x.start)).map(x=>parseD(x.start).getTime()):[]; if(ss.length){ const lim=new Date(Math.min(...ss)); if(nd<lim) nd=lim; } } // Auto : un jalon ne passe pas avant la tâche la plus à gauche de sa phase
     t.start=fmt(nd);t.end=fmt(nd);}
   if(tlDrag.mode==='move') tlShowDragTip(e,dd,parseD(t.start),parseD(t.end));
   else if(tlDrag.mode==='move-milestone') tlShowDragTip(e,dd,parseD(t.start),null);
@@ -2121,7 +2120,8 @@ function renderTimeline(){
       if(need>=W-20) return; // nom plus large que le planning : on ne peut pas le loger
       const e=(need*T0-d*W)/(W-need); if(e>extra) extra=e;
     }));
-    extra=isFinite(extra)?Math.max(-366,Math.min(Math.ceil(extra),730)):0;
+    const _lo=-Math.max(0,Math.floor((rawMin-minD)/86400000)-Math.ceil(14*T0/W)); // le début ne dépasse jamais l'élément le plus ancien (jalon compris)
+    extra=isFinite(extra)?Math.max(_lo,Math.min(Math.ceil(extra),730)):0;
     if(_refine){ if(extra>0){ const o=_tlStartExtra; _tlStartExtra=o+extra; _tlRefined=true; try{ return renderTimeline(); } finally{ _tlStartExtra=o; _tlRefined=false; } } }
     else if(extra!==0){ _tlStartExtra=extra; try{ return renderTimeline(); } finally{ _tlStartExtra=0; } }
   }
