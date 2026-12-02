@@ -782,7 +782,7 @@ input[type=checkbox].lib-chk::before{display:none}
         <li>Modifié : libellés sous les icônes de la barre du haut : OUVRIR, CACHE, LOCAL, EXPORT, AGENTS ; EXPORT, IMPORT, DIAG, REINIT, DECO ; GUIDE, VERSIONS. Les titres de groupes Planning, Réglages et Aide sont retirés.</li>
         <li>Modifié : dans l'échelle de temps, « Repères » passe en premier ; « Numéroté » fonctionne désormais pour toutes les unités (Jour, Semaine, Mois, Trimestre, Année).</li>
         <li>Modifié : en repères numérotés par mois, chaque mois porte « Mois XX » ; quand la place manque, le numéro passe à la ligne sous « Mois » et la police se réduit au besoin.</li>
-        <li>Nouveau : un clic court sur le rectangle d'une tâche ouvre une fenêtre, comme pour une période de gel, pour modifier son titre, ses dates et sa couleur, ou la supprimer (elle se ferme au clic ailleurs ou avec Échap) ; un glisser déplace toujours la tâche.</li>
+        <li>Nouveau : un clic court sur le rectangle d'une tâche ouvre une fenêtre, comme pour une période de gel, pour modifier son titre, ses dates, son avancement et sa couleur, la dupliquer ou la supprimer (elle se ferme au clic ailleurs ou avec Échap) ; un glisser déplace toujours la tâche.</li>
         <li>Nouveau : depuis la vue Gantt, une tâche se déplace verticalement, y compris vers une autre phase, avec la poignée ⠿ à sa gauche (la tâche s'intercale en direct à la hauteur du pointeur et garde ses dates). Le rectangle ne se déplace qu'horizontalement.</li>
         <li>Nouveau : les fenêtres d'une tâche et d'une période de gel ont un bouton « Dupliquer » : la tâche copiée se place juste dessous, aux mêmes dates ; le gel copié démarre le lendemain du gel d'origine, avec la même durée.</li>
         <li>Nouveau : les fenêtres d'une tâche et d'une période de gel affichent le jour de la semaine à côté de « Début » et « Fin ».</li>
@@ -1837,12 +1837,15 @@ function tlShowTaskPop(ev,laneId,taskId){
     +'<label style="flex:1;min-width:0;">Début <span id="tp-sd" style="color:#777;font-size:11px;float:right;">'+wdName(t.start)+'</span><input type="date" id="tp-start" value="'+(t.start||'')+'" '+di+'></label>'
     +'<label style="flex:1;min-width:0;">Fin <span id="tp-ed" style="color:#777;font-size:11px;float:right;">'+wdName(t.end)+'</span><input type="date" id="tp-end" value="'+(t.end||'')+'" '+di+'></label></div>'
     +'<div id="tp-dur" style="color:#777;font-size:11px;margin-bottom:8px;">Durée : '+dur(t.start,t.end)+'</div>'
+    +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><span>Avancement</span><input type="range" id="tp-pct" min="0" max="100" step="5" value="'+(+t.pct||0)+'" style="flex:1;min-width:0;"><span id="tp-pctv" style="min-width:34px;text-align:right;">'+(+t.pct||0)+' %</span></div>'
     +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;"><label style="display:flex;align-items:center;gap:6px;">Couleur <input type="color" id="tp-color" value="'+col+'" style="width:30px;height:22px;padding:0;border:1px solid #ccc;"></label></div>'
     +'<div style="display:flex;justify-content:space-between;"><button type="button" id="tp-del" style="padding:5px 10px;border:1px solid #e0b4b4;background:#fff5f5;color:#c0392b;border-radius:6px;cursor:pointer;font-size:12px;">Supprimer</button><button type="button" id="tp-dup" style="padding:5px 10px;border:1px solid #ccc;background:#fff;border-radius:6px;cursor:pointer;font-size:12px;">Dupliquer</button><button type="button" id="tp-ok" style="padding:5px 14px;border:1px solid #ccc;background:#fff;border-radius:6px;cursor:pointer;font-size:12px;">OK</button></div>';
   document.body.appendChild(pop);
   pop.querySelector('#tp-title').addEventListener('input',function(){ syncTitle(laneId,taskId,this.value); renderTimeline(); });
   pop.querySelector('#tp-start').addEventListener('change',function(){ tpDate(laneId,taskId,'start',this.value); });
   pop.querySelector('#tp-end').addEventListener('change',function(){ tpDate(laneId,taskId,'end',this.value); });
+  pop.querySelector('#tp-pct').addEventListener('input',function(){ t.pct=+this.value; document.getElementById('tp-pctv').textContent=this.value+' %'; renderTimeline(); });
+  pop.querySelector('#tp-pct').addEventListener('change',function(){ renderData(); saveState(); });
   pop.querySelector('#tp-color').addEventListener('input',function(){ liveTaskColor(laneId,taskId,this.value); });
   pop.querySelector('#tp-color').addEventListener('change',function(){ t.color=this.value; renderTimeline(); renderData(); saveState(); });
   pop.querySelector('#tp-del').addEventListener('click',function(){ tlHideTaskPop(); askDelTask(laneId,taskId,{shiftKey:false}); });
