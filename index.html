@@ -783,8 +783,7 @@ input[type=checkbox].lib-chk::before{display:none}
         <li>Modifié : dans l'échelle de temps, « Repères » passe en premier ; « Numéroté » fonctionne désormais pour toutes les unités (Jour, Semaine, Mois, Trimestre, Année).</li>
         <li>Modifié : en repères numérotés par mois, chaque mois porte « Mois XX » ; quand la place manque, le numéro passe à la ligne sous « Mois » et la police se réduit au besoin.</li>
         <li>Nouveau : un clic court sur le rectangle d'une tâche ouvre une fenêtre, comme pour une période de gel, pour modifier son titre, ses dates et sa couleur, ou la supprimer (elle se ferme au clic ailleurs ou avec Échap) ; un glisser déplace toujours la tâche.</li>
-        <li>Nouveau : depuis la vue Gantt, une tâche se glisse aussi verticalement vers une autre phase (la phase cible s'entoure en pointillés) ; elle s'insère à la hauteur du dépôt et garde ses dates.</li>
-        <li>Modifié : la poignée ⠿ à gauche d'une tâche permet aussi de la déposer dans une autre phase.</li>
+        <li>Nouveau : depuis la vue Gantt, une tâche se déplace verticalement, y compris vers une autre phase, avec la poignée ⠿ à sa gauche (la phase cible s'entoure en pointillés ; la tâche s'insère à la hauteur du dépôt et garde ses dates). Le rectangle ne se déplace qu'horizontalement.</li>
         <li>Nouveau : les fenêtres d'une tâche et d'une période de gel ont un bouton « Dupliquer » : la tâche copiée se place juste dessous, aux mêmes dates ; le gel copié démarre le lendemain du gel d'origine, avec la même durée.</li>
         <li>Nouveau : les fenêtres d'une tâche et d'une période de gel affichent le jour de la semaine à côté de « Début » et « Fin ».</li>
         <li>Modifié : la suppression d'une période de gel demande confirmation quand « Demander confirmation avant suppression » est coché (Maj + clic supprime directement).</li>
@@ -1791,7 +1790,6 @@ function tlShowDragTip(e,dd,ds,de){
 function tlPointerMove(e){
   if(!tlDrag)return; e.preventDefault();
   if(!tlDrag.moved && (Math.abs(e.clientX-tlDrag.startX)>3||Math.abs(e.clientY-tlDrag.startY)>3)) tlDrag.moved=true;
-  if(tlDrag.mode==='move'){ const sr=document.getElementById('tl-svg').getBoundingClientRect(); const yy=(e.clientY-sr.top)*(tlVBh/(sr.height||1)); const bd=tlBands.find(b=>yy>=b.y0&&yy<b.y1); const dl=(bd&&bd.laneId!==tlDrag.laneId&&Math.abs(e.clientY-tlDrag.startY)>6)?bd.laneId:null; tlDrag.dropLane=dl; tlDrag.dropY=yy; window._tlDropLane=dl; }
   const svgEl=document.getElementById('tl-svg');
   const scale=svgEl.getBoundingClientRect().width/tlVW;
   const dd=Math.round((e.clientX-tlDrag.startX)/scale*tlDPP);
@@ -1867,7 +1865,6 @@ function tlMoveTaskToLane(srcId,taskId,dstId,dropY){
   window._tlDropLane=null; renderData(); renderTimeline(); saveState(); return true;
 }
 function tlPointerUp(e){ try{if(tlDrag){const tip=document.getElementById('drag-tip'); if(tip) tip.style.display='none'; const _click=!tlDrag.moved&&(tlDrag.mode==='move'||tlDrag.mode==='move-group'), _ln=tlDrag.laneId, _tk=tlDrag.taskId; window._tlDropLane=null;
-    if(tlDrag.mode==='move'&&tlDrag.dropLane){ if(tlMoveTaskToLane(tlDrag.laneId,tlDrag.taskId,tlDrag.dropLane,tlDrag.dropY)) tlDrag.moved='lane'; }
     renderData(); if(tlDrag.mode==='move-group') saveState(); tlDrag=null; if(_click&&e&&e.clientX!==undefined) tlShowTaskPop(e,_ln,_tk);}
 
 }finally{document.removeEventListener('pointermove',tlPointerMove); document.removeEventListener('pointerup',tlPointerUp);} }
