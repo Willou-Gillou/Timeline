@@ -784,6 +784,7 @@ input[type=checkbox].lib-chk::before{display:none}
         <li>Modifié : en repères numérotés par mois, chaque mois porte « Mois XX » ; quand la place manque, le numéro passe à la ligne sous « Mois » et la police se réduit au besoin.</li>
         <li>Nouveau : un clic court sur le rectangle d'une tâche ouvre une fenêtre, comme pour une période de gel, pour modifier son titre, ses dates, son avancement et sa couleur, la dupliquer ou la supprimer (elle se ferme au clic ailleurs ou avec Échap) ; un glisser déplace toujours la tâche.</li>
         <li>Nouveau : depuis la vue Gantt, une tâche se déplace verticalement, y compris vers une autre phase, avec la poignée ⠿ à sa gauche (la tâche s'intercale en direct à la hauteur du pointeur et garde ses dates). Le rectangle ne se déplace qu'horizontalement.</li>
+        <li>Modifié : une tâche ne se raccourcit ou ne s'allonge qu'en saisissant son bord, là où le curseur devient ↔ ; ailleurs sur le rectangle, le glisser la déplace.</li>
         <li>Nouveau : les fenêtres d'une tâche et d'une période de gel ont un bouton « Dupliquer » : la tâche copiée se place juste dessous, aux mêmes dates ; le gel copié démarre le lendemain du gel d'origine, avec la même durée.</li>
         <li>Nouveau : les fenêtres d'une tâche et d'une période de gel affichent le jour de la semaine à côté de « Début » et « Fin ».</li>
         <li>Modifié : la suppression d'une période de gel demande confirmation quand « Demander confirmation avant suppression » est coché (Maj + clic supprime directement).</li>
@@ -2545,7 +2546,7 @@ function renderTimeline(){
           _taskBoxes.push({laneId:lane.id,taskId:task.id,x0:x1,x1:x1+bw,y0:by,y1:by+bh});
           const barEl=el('rect',{x:x1,y:by,width:bw,height:bh,rx:4,fill:tc,cursor:'grab'});
           barEl.style.touchAction='none';
-          barEl.addEventListener('pointerdown',e=>{ if(e.button!==0)return; const br=barEl.getBoundingClientRect(),rx=(e.clientX-br.left)/br.width; if(rx<0.08)tlPointerDown(e,'resize-l',lane.id,task.id); else if(rx>0.92)tlPointerDown(e,'resize-r',lane.id,task.id); else tlPointerDown(e,'move',lane.id,task.id); });
+          barEl.addEventListener('pointerdown',e=>{ if(e.button!==0)return; tlPointerDown(e,'move',lane.id,task.id); });
                               const taskHeaderG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
           svg.appendChild(taskHeaderG);
           taskHeaderG.appendChild(barEl);
