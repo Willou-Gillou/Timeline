@@ -785,6 +785,7 @@ input[type=checkbox].lib-chk::before{display:none}
         <li>Nouveau : un clic court sur le rectangle d'une tâche ouvre une fenêtre, comme pour une période de gel, pour modifier son titre, ses dates et sa couleur, ou la supprimer (elle se ferme au clic ailleurs ou avec Échap) ; un glisser déplace toujours la tâche.</li>
         <li>Nouveau : depuis la vue Gantt, une tâche se glisse aussi verticalement vers une autre phase (la phase cible s'entoure en pointillés) ; elle s'insère à la hauteur du dépôt et garde ses dates.</li>
         <li>Nouveau : les fenêtres d'une tâche et d'une période de gel ont un bouton « Dupliquer » : la tâche copiée se place juste dessous, aux mêmes dates ; le gel copié démarre le lendemain du gel d'origine, avec la même durée.</li>
+        <li>Nouveau : les fenêtres d'une tâche et d'une période de gel affichent le jour de la semaine à côté de « Début » et « Fin ».</li>
         <li>Modifié : la suppression d'une période de gel demande confirmation quand « Demander confirmation avant suppression » est coché (Maj + clic supprime directement).</li>
       </ul>
             <div style="font-weight:700;margin:8px 0 6px;">V5.1:</div><ul style="margin:0 0 10px 18px;padding:0;">
@@ -1821,7 +1822,7 @@ function tpDate(l,t,k,v){
   tk[k]=v; if(k==='start'&&tk.end<tk.start) tk.end=tk.start; if(k==='end'&&tk.end<tk.start) tk.start=tk.end;
   syncDataFields(l,t); renderTimeline(); saveState();
   const a=document.getElementById('tp-start'), b=document.getElementById('tp-end'), d=document.getElementById('tp-dur');
-  if(a) a.value=tk.start; if(b) b.value=tk.end; if(d) d.textContent='Durée : '+dur(tk.start,tk.end);
+  if(a) a.value=tk.start; if(b) b.value=tk.end; if(d) d.textContent='Durée : '+dur(tk.start,tk.end); wdSet('tp',tk);
 }
 function tlShowTaskPop(ev,laneId,taskId){
   const t=getTask(laneId,taskId), lane=getLane(laneId); if(!t||!lane) return;
@@ -1834,8 +1835,8 @@ function tlShowTaskPop(ev,laneId,taskId){
     +'<div style="color:#777;font-size:11px;margin-bottom:8px;">'+esc(lane.name||'')+'</div>'
     +'<input type="text" id="tp-title" value="'+esc(t.title||'')+'" placeholder="Titre..." style="width:100%;box-sizing:border-box;padding:5px 7px;border:1px solid #ccc;border-radius:5px;margin-bottom:8px;font-size:12px;">'
     +'<div style="display:flex;gap:8px;margin-bottom:4px;">'
-    +'<label style="flex:1;min-width:0;">Début<input type="date" id="tp-start" value="'+(t.start||'')+'" '+di+'></label>'
-    +'<label style="flex:1;min-width:0;">Fin<input type="date" id="tp-end" value="'+(t.end||'')+'" '+di+'></label></div>'
+    +'<label style="flex:1;min-width:0;">Début <span id="tp-sd" style="color:#777;font-size:11px;">'+wdName(t.start)+'</span><input type="date" id="tp-start" value="'+(t.start||'')+'" '+di+'></label>'
+    +'<label style="flex:1;min-width:0;">Fin <span id="tp-ed" style="color:#777;font-size:11px;">'+wdName(t.end)+'</span><input type="date" id="tp-end" value="'+(t.end||'')+'" '+di+'></label></div>'
     +'<div id="tp-dur" style="color:#777;font-size:11px;margin-bottom:8px;">Durée : '+dur(t.start,t.end)+'</div>'
     +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;"><label style="display:flex;align-items:center;gap:6px;">Couleur <input type="color" id="tp-color" value="'+col+'" style="width:30px;height:22px;padding:0;border:1px solid #ccc;"></label></div>'
     +'<div style="display:flex;justify-content:space-between;"><button type="button" id="tp-del" style="padding:5px 10px;border:1px solid #e0b4b4;background:#fff5f5;color:#c0392b;border-radius:6px;cursor:pointer;font-size:12px;">Supprimer</button><button type="button" id="tp-dup" style="padding:5px 10px;border:1px solid #ccc;background:#fff;border-radius:6px;cursor:pointer;font-size:12px;">Dupliquer</button><button type="button" id="tp-ok" style="padding:5px 14px;border:1px solid #ccc;background:#fff;border-radius:6px;cursor:pointer;font-size:12px;">OK</button></div>';
@@ -5275,8 +5276,8 @@ function openFreezePop(id,x,y){
   d.innerHTML='<div style="font-weight:700;margin-bottom:8px;">Période de gel</div>'
     +'<input type="text" value="'+esc(f.title)+'" placeholder="Titre..." oninput="setFreeze('+id+',\'title\',this.value)" style="width:100%;box-sizing:border-box;padding:5px 7px;border:1px solid #ccc;border-radius:5px;margin-bottom:8px;font-size:12px;">'
     +'<div style="display:flex;gap:8px;margin-bottom:4px;">'
-    +'<label style="flex:1;min-width:0;">Début<input type="date" id="fz-start" value="'+f.start+'" onchange="fzPopDate('+id+',\'start\',this.value)" '+di+'></label>'
-    +'<label style="flex:1;min-width:0;">Fin<input type="date" id="fz-end" value="'+f.end+'" onchange="fzPopDate('+id+',\'end\',this.value)" '+di+'></label></div>'
+    +'<label style="flex:1;min-width:0;">Début <span id="fz-sd" style="color:#777;font-size:11px;">'+wdName(f.start)+'</span><input type="date" id="fz-start" value="'+f.start+'" onchange="fzPopDate('+id+',\'start\',this.value)" '+di+'></label>'
+    +'<label style="flex:1;min-width:0;">Fin <span id="fz-ed" style="color:#777;font-size:11px;">'+wdName(f.end)+'</span><input type="date" id="fz-end" value="'+f.end+'" onchange="fzPopDate('+id+',\'end\',this.value)" '+di+'></label></div>'
     +'<div id="fz-dur" style="color:#777;font-size:11px;margin-bottom:8px;">Durée : '+dur(f.start,f.end)+'</div>'
     +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><label style="display:flex;align-items:center;gap:6px;">Couleur <input type="color" value="'+f.color+'" onchange="setFreeze('+id+',\'color\',this.value)" style="width:30px;height:22px;padding:0;border:1px solid #ccc;"></label></div>'
     +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><span>Opacité</span><input type="range" min="5" max="100" step="5" value="'+pc+'" oninput="document.getElementById(\'fz-op\').textContent=this.value+\'%\';setFreeze('+id+',\'opacity\',this.value)" style="flex:1;min-width:0;"><span id="fz-op" style="min-width:34px;text-align:right;">'+pc+'%</span></div>'
@@ -5293,7 +5294,7 @@ function fzPopDate(id,k,v){
   setFreeze(id,k,v);
   const f=freezes.find(x=>x.id===id); if(!f) return;
   const a=document.getElementById('fz-start'), b=document.getElementById('fz-end'), d=document.getElementById('fz-dur');
-  if(a) a.value=f.start; if(b) b.value=f.end; if(d) d.textContent='Durée : '+dur(f.start,f.end);
+  if(a) a.value=f.start; if(b) b.value=f.end; if(d) d.textContent='Durée : '+dur(f.start,f.end); wdSet('fz',f);
 }
 function freezeBlockedIfEmpty(){
   if(lanes.length>0) return false;
@@ -5541,6 +5542,8 @@ function addFreeze(preset){
   freezes.push(Object.assign({ id:nextFreezeId(), title:'Gel', start:fmt(st), end:fmt(en), color:FREEZE_DEFAULT_COLOR, opacity:FREEZE_DEFAULT_OPACITY, full:true }, preset||{}));
   renderFreezePanel(); afterFreezeChange();
 }
+function wdName(v){ return validISO(v)?parseD(v).toLocaleDateString('fr-FR',{weekday:'long'}):''; }
+function wdSet(idp,f){ const a=document.getElementById(idp+'-sd'), b=document.getElementById(idp+'-ed'); if(a) a.textContent=wdName(f.start); if(b) b.textContent=wdName(f.end); }
 function dupFreeze(id){
   const i=freezes.findIndex(f=>f.id===id); if(i<0) return;
   const f=freezes[i], len=Math.round((parseD(f.end)-parseD(f.start))/86400000), st=addDays(parseD(f.end),1);
