@@ -782,7 +782,7 @@ input[type=checkbox].lib-chk::before{display:none}
         <li>Modifié : libellés sous les icônes de la barre du haut : OUVRIR, CACHE, LOCAL, EXPORT, AGENTS ; EXPORT, IMPORT, DIAG, REINIT, DECO ; GUIDE, VERSIONS. Les titres de groupes Planning, Réglages et Aide sont retirés.</li>
         <li>Modifié : dans l'échelle de temps, « Repères » passe en premier ; « Numéroté » fonctionne désormais pour toutes les unités (Jour, Semaine, Mois, Trimestre, Année).</li>
         <li>Modifié : en repères numérotés par mois, chaque mois porte « Mois XX » ; quand la place manque, le numéro passe à la ligne sous « Mois » et la police se réduit au besoin.</li>
-        <li>Nouveau : un clic court sur le rectangle d'une tâche ouvre une info-bulle avec son titre, sa phase, ses dates et sa durée (elle se ferme au clic ailleurs ou avec Échap) ; un glisser déplace toujours la tâche.</li>
+        <li>Nouveau : un clic court sur le rectangle d'une tâche ouvre une fenêtre, comme pour une période de gel, pour modifier son titre, ses dates et sa couleur, ou la supprimer (elle se ferme au clic ailleurs ou avec Échap) ; un glisser déplace toujours la tâche.</li>
       </ul>
             <div style="font-weight:700;margin:8px 0 6px;">V5.1:</div><ul style="margin:0 0 10px 18px;padding:0;">
         <li>Nouveau : bibliothèque de plannings dans le cache du navigateur (bouton Ouvrir la bibliothèque) : dossiers, versions, recherche, corbeille, modèles prédéfinis, export et import avec détection des conflits.</li>
@@ -1796,24 +1796,45 @@ function tlPointerMove(e){
   else if(tlDrag.mode==='move-milestone') tlShowDragTip(e,dd,parseD(t.start),null);
   syncDataFields(tlDrag.laneId,tlDrag.taskId); renderTimeline();
 }
-function tlHideTaskPop(){ const p=document.getElementById('task-pop'); if(p) p.style.display='none'; }
+function tlHideTaskPop(){ document.getElementById('task-pop')?.remove(); }
+function tpDate(l,t,k,v){
+  const tk=getTask(l,t); if(!tk||!validISO(v)) return;
+  tk[k]=v; if(k==='start'&&tk.end<tk.start) tk.end=tk.start; if(k==='end'&&tk.end<tk.start) tk.start=tk.end;
+  syncDataFields(l,t); renderTimeline(); saveState();
+  const a=document.getElementById('tp-start'), b=document.getElementById('tp-end'), d=document.getElementById('tp-dur');
+  if(a) a.value=tk.start; if(b) b.value=tk.end; if(d) d.textContent='Durée : '+dur(tk.start,tk.end);
+}
 function tlShowTaskPop(ev,laneId,taskId){
   const t=getTask(laneId,taskId), lane=getLane(laneId); if(!t||!lane) return;
-  let pop=document.getElementById('task-pop');
-  if(!pop){ pop=document.createElement('div'); pop.id='task-pop'; pop.style.cssText='position:fixed;z-index:10050;background:#263238;color:#fff;font:600 12px/1.3 system-ui,sans-serif;padding:6px 9px;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.3);max-width:280px;'; document.body.appendChild(pop); }
-  pop.innerHTML='';
-  const add=(txt,sub,big)=>{ const b=document.createElement('div'); b.textContent=txt; if(big) b.style.cssText='white-space:pre-wrap;'; pop.appendChild(b); if(sub!==undefined){ const d=document.createElement('div'); d.textContent=sub; d.style.cssText='font-weight:400;opacity:.85;font-size:11px;margin-bottom:3px;'; pop.appendChild(d); } };
-  const f=v=>v?parseD(v).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'long',year:'numeric'}):'';
-  const d=dur(t.start,t.end);
-  add(t.title||'Tâche', (lane.name||'')+'', true);
-  add(f(t.start)+' → '+f(t.end), d!=='-'?('Durée : '+d):undefined);
-  pop.style.display='block';
-  pop.style.left=Math.max(8,Math.min(window.innerWidth-pop.offsetWidth-8,ev.clientX+14))+'px';
-  const th=pop.offsetHeight; pop.style.top=((ev.clientY+18+th>window.innerHeight)?Math.max(8,ev.clientY-18-th):ev.clientY+18)+'px';
+  tlHideTaskPop(); document.getElementById('task-pop')?.remove();
+  const pop=document.createElement('div'); pop.id='task-pop';
+  pop.style.cssText='position:fixed;z-index:10050;background:#fff;border:1px solid #ddd;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:12px;width:280px;max-width:calc(100vw - 16px);box-sizing:border-box;font-size:12px;color:#333;';
+  const di='style="width:100%;box-sizing:border-box;padding:4px 6px;border:1px solid #ccc;border-radius:5px;font-size:12px;"';
+  const col=/^#[0-9a-fA-F]{6}$/.test(t.color||'')?t.color:'#3498db';
+  pop.innerHTML='<div style="font-weight:700;margin-bottom:2px;">Tâche</div>'
+    +'<div style="color:#777;font-size:11px;margin-bottom:8px;">'+esc(lane.name||'')+'</div>'
+    +'<input type="text" id="tp-title" value="'+esc(t.title||'')+'" placeholder="Titre..." style="width:100%;box-sizing:border-box;padding:5px 7px;border:1px solid #ccc;border-radius:5px;margin-bottom:8px;font-size:12px;">'
+    +'<div style="display:flex;gap:8px;margin-bottom:4px;">'
+    +'<label style="flex:1;min-width:0;">Début<input type="date" id="tp-start" value="'+(t.start||'')+'" '+di+'></label>'
+    +'<label style="flex:1;min-width:0;">Fin<input type="date" id="tp-end" value="'+(t.end||'')+'" '+di+'></label></div>'
+    +'<div id="tp-dur" style="color:#777;font-size:11px;margin-bottom:8px;">Durée : '+dur(t.start,t.end)+'</div>'
+    +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;"><label style="display:flex;align-items:center;gap:6px;">Couleur <input type="color" id="tp-color" value="'+col+'" style="width:30px;height:22px;padding:0;border:1px solid #ccc;"></label></div>'
+    +'<div style="display:flex;justify-content:space-between;"><button type="button" id="tp-del" style="padding:5px 10px;border:1px solid #e0b4b4;background:#fff5f5;color:#c0392b;border-radius:6px;cursor:pointer;font-size:12px;">Supprimer</button><button type="button" id="tp-ok" style="padding:5px 14px;border:1px solid #ccc;background:#fff;border-radius:6px;cursor:pointer;font-size:12px;">OK</button></div>';
+  document.body.appendChild(pop);
+  pop.querySelector('#tp-title').addEventListener('input',function(){ syncTitle(laneId,taskId,this.value); renderTimeline(); });
+  pop.querySelector('#tp-start').addEventListener('change',function(){ tpDate(laneId,taskId,'start',this.value); });
+  pop.querySelector('#tp-end').addEventListener('change',function(){ tpDate(laneId,taskId,'end',this.value); });
+  pop.querySelector('#tp-color').addEventListener('input',function(){ liveTaskColor(laneId,taskId,this.value); });
+  pop.querySelector('#tp-color').addEventListener('change',function(){ t.color=this.value; renderTimeline(); renderData(); saveState(); });
+  pop.querySelector('#tp-del').addEventListener('click',function(){ tlHideTaskPop(); askDelTask(laneId,taskId,{shiftKey:false}); });
+  pop.querySelector('#tp-ok').addEventListener('click',tlHideTaskPop);
+  const r=pop.getBoundingClientRect();
+  pop.style.left=Math.max(8,Math.min(ev.clientX-20,window.innerWidth-r.width-8))+'px';
+  pop.style.top=((ev.clientY+14+r.height>window.innerHeight-8)?Math.max(8,ev.clientY-r.height-14):ev.clientY+14)+'px';
 }
-document.addEventListener('pointerdown',e=>{ const p=document.getElementById('task-pop'); if(p&&p.style.display!=='none'&&!p.contains(e.target)) tlHideTaskPop(); },true);
+document.addEventListener('pointerdown',e=>{ const p=document.getElementById('task-pop'); if(p&&!p.contains(e.target)) tlHideTaskPop(); },true);
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') tlHideTaskPop(); });
-window.addEventListener('scroll',tlHideTaskPop,true);
+
 function tlPointerUp(e){ try{if(tlDrag){const tip=document.getElementById('drag-tip'); if(tip) tip.style.display='none'; const _click=!tlDrag.moved&&(tlDrag.mode==='move'||tlDrag.mode==='move-group'), _ln=tlDrag.laneId, _tk=tlDrag.taskId; renderData(); if(tlDrag.mode==='move-group') saveState(); tlDrag=null; if(_click&&e&&e.clientX!==undefined) tlShowTaskPop(e,_ln,_tk);}
 
 }finally{document.removeEventListener('pointermove',tlPointerMove); document.removeEventListener('pointerup',tlPointerUp);} }
