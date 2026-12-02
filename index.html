@@ -775,7 +775,7 @@ input[type=checkbox].lib-chk::before{display:none}
     <div style="font-size:13px;line-height:1.5;color:#222;text-align:left;white-space:normal;">
             <div style="font-weight:700;margin:8px 0 6px;">V5.2:</div><ul style="margin:0 0 10px 18px;padding:0;">
         <li>Modifié : « Gantt en 3D » est activé par défaut, ainsi que « Auto » pour le début et la fin de la période affichée et le type « Petit drapeau » pour les jalons.</li>
-        <li>Modifié : en « Auto » pour le début de période, le premier élément s'affiche juste après le texte de tâche le plus long, sans saut de mois, y compris lorsqu'on recule une tâche ou un jalon dans le passé (plus de recalage au 1er du mois précédent). Un jalon glissé avant la première tâche étend la période affichée, mais ne passe jamais à gauche de l'emplacement le plus à gauche possible des tâches (zone des noms).</li>
+        <li>Modifié : en « Auto » pour le début de période, le premier élément s'affiche juste après le texte de tâche le plus long, sans saut de mois, y compris lorsqu'on recule une tâche ou un jalon dans le passé (plus de recalage au 1er du mois précédent). Un jalon glissé avant la première tâche étend la période affichée, mais ne passe jamais à gauche de l'emplacement le plus à gauche possible des tâches de sa propre phase.</li>
         <li>Nouveau : mode « Auto » dans Période affichée / Début : le début recule pour que le nom des tâches placé à gauche ne soit ni tronqué ni renvoyé à la ligne.</li>
         <li>Nouveau : mode « Auto » dans Période affichée / Fin : la fin s'étend pour que les dates placées à droite des tâches soient toujours visibles. « 1er du mois » devient « 1er mois ».</li>
         <li>Modifié : quand le titre est dans la tâche, il passe toujours à la ligne automatiquement et reste dans le rectangle ; la ligne s'agrandit au besoin.</li>
@@ -2111,18 +2111,18 @@ function renderTimeline(){
   }
   // Mode « Texte » (début de période) : recule le début pour que le nom des tâches placé à gauche tienne sur une seule ligne, sans retour à la ligne ni troncature
   if(startOpt===3&&(!_tlStartExtra||(_tlEndExtra>0&&!_tlRefined))&&showTaskLabel&&taskLabelPos==='left'&&showTachesMaster){
-    const _refine=_tlStartExtra!==0; const W=VW-LL, T0=_refine?(Math.round((maxD-minD)/86400000)+1):(Math.round((new Date(rawMax.getFullYear(),rawMax.getMonth()+1,0)-minD)/86400000)+1); let extra=-Infinity, _needMax=0; // durée de référence « Fin de mois » : le début ne dépend pas du choix de Fin
+    const _refine=_tlStartExtra!==0; const W=VW-LL, T0=_refine?(Math.round((maxD-minD)/86400000)+1):(Math.round((new Date(rawMax.getFullYear(),rawMax.getMonth()+1,0)-minD)/86400000)+1); let extra=-Infinity, _needMax=0, _needLane={}; // durée de référence « Fin de mois » : le début ne dépend pas du choix de Fin
     lanes.forEach(l=>(l.tasks||[]).forEach(t=>{
       if(t.type!=='T'||!t.start||!t.end) return;
       const tw=Math.max(0,...String(t.title||'').split('\n').map(x=>_meas(x,TFONT)));
       const dl=showDates&&datesPos==='left'?_meas(`${fmtLabel(parseD(t.start))} - ${fmtLabel(parseD(t.end))}`,DFONT)+26:0;
       const need=22+tw+dl+12, d=(parseD(t.start)-minD)/86400000;
       if(need>=W-20) return; // nom plus large que le planning : on ne peut pas le loger
-      const e=(need*T0-d*W)/(W-need); if(e>extra) extra=e; if(need>_needMax) _needMax=need;
+      const e=(need*T0-d*W)/(W-need); if(e>extra) extra=e; if(need>_needMax) _needMax=need; if(need>(_needLane[l.id]||0)) _needLane[l.id]=need;
     }));
-    if(_needMax>0&&_needMax<W-20) lanes.forEach(l=>(l.tasks||[]).forEach(t=>{ // un jalon ne se place pas plus à gauche que l'emplacement le plus à gauche possible des tâches
-      if(t.type!=='J'||!validISO(t.start)) return;
-      const e=(_needMax*T0-((parseD(t.start)-minD)/86400000)*W)/(W-_needMax); if(e>extra) extra=e;
+    lanes.forEach(l=>(l.tasks||[]).forEach(t=>{ // un jalon ne se place pas plus à gauche que l'emplacement le plus à gauche possible des tâches
+      const nl=_needLane[l.id]; if(t.type!=='J'||!validISO(t.start)||!nl||nl>=W-20) return; // limite propre à la phase du jalon
+      const e=(nl*T0-((parseD(t.start)-minD)/86400000)*W)/(W-nl); if(e>extra) extra=e;
     }));
     const _lo=-Math.max(0,Math.floor((rawMin-minD)/86400000)-Math.ceil(14*T0/W)); // le début ne dépasse jamais l'élément le plus ancien (jalon compris)
     extra=isFinite(extra)?Math.max(_lo,Math.min(Math.ceil(extra),730)):0;
