@@ -783,6 +783,7 @@ input[type=checkbox].lib-chk::before{display:none}
         <li>Modifié : dans l'échelle de temps, « Repères » passe en premier ; « Numéroté » fonctionne désormais pour toutes les unités (Jour, Semaine, Mois, Trimestre, Année).</li>
         <li>Modifié : en repères numérotés par mois, chaque mois porte « Mois XX » ; quand la place manque, le numéro passe à la ligne sous « Mois » et la police se réduit au besoin.</li>
         <li>Nouveau : un clic court sur le rectangle d'une tâche ouvre une fenêtre, comme pour une période de gel, pour modifier son titre, ses dates et sa couleur, ou la supprimer (elle se ferme au clic ailleurs ou avec Échap) ; un glisser déplace toujours la tâche.</li>
+        <li>Nouveau : depuis la vue Gantt, une tâche se glisse aussi verticalement vers une autre phase (la phase cible s'entoure en pointillés) ; elle s'insère à la hauteur du dépôt et garde ses dates.</li>
       </ul>
             <div style="font-weight:700;margin:8px 0 6px;">V5.1:</div><ul style="margin:0 0 10px 18px;padding:0;">
         <li>Nouveau : bibliothèque de plannings dans le cache du navigateur (bouton Ouvrir la bibliothèque) : dossiers, versions, recherche, corbeille, modèles prédéfinis, export et import avec détection des conflits.</li>
@@ -1776,6 +1777,7 @@ function tlShowDragTip(e,dd,ds,de){
 function tlPointerMove(e){
   if(!tlDrag)return; e.preventDefault();
   if(!tlDrag.moved && (Math.abs(e.clientX-tlDrag.startX)>3||Math.abs(e.clientY-tlDrag.startY)>3)) tlDrag.moved=true;
+  if(tlDrag.mode==='move'){ const sr=document.getElementById('tl-svg').getBoundingClientRect(); const yy=(e.clientY-sr.top)*(tlVBh/(sr.height||1)); const bd=tlBands.find(b=>yy>=b.y0&&yy<b.y1); const dl=(bd&&bd.laneId!==tlDrag.laneId&&Math.abs(e.clientY-tlDrag.startY)>6)?bd.laneId:null; tlDrag.dropLane=dl; tlDrag.dropY=yy; window._tlDropLane=dl; }
   const svgEl=document.getElementById('tl-svg');
   const scale=svgEl.getBoundingClientRect().width/tlVW;
   const dd=Math.round((e.clientX-tlDrag.startX)/scale*tlDPP);
@@ -1835,7 +1837,14 @@ function tlShowTaskPop(ev,laneId,taskId){
 document.addEventListener('pointerdown',e=>{ const p=document.getElementById('task-pop'); if(p&&!p.contains(e.target)) tlHideTaskPop(); },true);
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') tlHideTaskPop(); });
 
-function tlPointerUp(e){ try{if(tlDrag){const tip=document.getElementById('drag-tip'); if(tip) tip.style.display='none'; const _click=!tlDrag.moved&&(tlDrag.mode==='move'||tlDrag.mode==='move-group'), _ln=tlDrag.laneId, _tk=tlDrag.taskId; renderData(); if(tlDrag.mode==='move-group') saveState(); tlDrag=null; if(_click&&e&&e.clientX!==undefined) tlShowTaskPop(e,_ln,_tk);}
+function tlPointerUp(e){ try{if(tlDrag){const tip=document.getElementById('drag-tip'); if(tip) tip.style.display='none'; const _click=!tlDrag.moved&&(tlDrag.mode==='move'||tlDrag.mode==='move-group'), _ln=tlDrag.laneId, _tk=tlDrag.taskId; window._tlDropLane=null;
+    if(tlDrag.mode==='move'&&tlDrag.dropLane){ const src=getLane(tlDrag.laneId), dst=getLane(tlDrag.dropLane), tk=getTask(tlDrag.laneId,tlDrag.taskId);
+      if(src&&dst&&tk){ src.tasks=src.tasks.filter(x=>x!==tk); tlSel.keys.delete(selK(tlDrag.laneId,tlDrag.taskId));
+        const nb=tlBoxes.filter(b=>b.laneId===dst.id&&b.y0>tlDrag.dropY).sort((a,b)=>a.y0-b.y0)[0]; const at=nb?dst.tasks.findIndex(x=>x.id===nb.taskId):-1;
+        if(at>=0) dst.tasks.splice(at,0,tk); else dst.tasks.push(tk);
+        if(tk.id!==undefined&&dst.tasks.filter(x=>x.id===tk.id).length>1){ tk.id=Math.max(0,...dst.tasks.map(x=>+x.id||0))+1; }
+        tlDrag.moved='lane'; renderTimeline(); saveState(); } }
+    renderData(); if(tlDrag.mode==='move-group') saveState(); tlDrag=null; if(_click&&e&&e.clientX!==undefined) tlShowTaskPop(e,_ln,_tk);}
 
 }finally{document.removeEventListener('pointermove',tlPointerMove); document.removeEventListener('pointerup',tlPointerUp);} }
 
@@ -2281,6 +2290,7 @@ function renderTimeline(){
     const laneH=laneHeightOf(lane);
     const lc=lane.color||'#2c3e50';
     svg.appendChild(el('rect',{x:LL,y:rowY,width:VW-LL,height:laneH,fill:li%2===0?'#fff':'#f8f8f8','data-band':'1'}));
+    if(window._tlDropLane===lane.id) svg.appendChild(el('rect',{x:LL+1,y:rowY+1,width:VW-LL-2,height:laneH-2,fill:'rgba(41,128,185,0.10)',stroke:'#2980b9','stroke-width':2,'stroke-dasharray':'6 4','pointer-events':'none'}));
     const laneColorRect=el('rect',{x:0,y:rowY,width:listMode?VW:LL,height:listMode?PHH:laneH,fill:lc});
     const _cyTop=listMode?rowY+PHH/2:rowY+8, _cyBot=listMode?rowY+PHH/2:rowY+laneH-8;
         const phaseHeaderG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
