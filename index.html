@@ -784,6 +784,7 @@ input[type=checkbox].lib-chk::before{display:none}
         <li>Modifié : en repères numérotés par mois, chaque mois porte « Mois XX » ; quand la place manque, le numéro passe à la ligne sous « Mois » et la police se réduit au besoin.</li>
         <li>Nouveau : un clic court sur le rectangle d'une tâche ouvre une fenêtre, comme pour une période de gel, pour modifier son titre, ses dates et sa couleur, ou la supprimer (elle se ferme au clic ailleurs ou avec Échap) ; un glisser déplace toujours la tâche.</li>
         <li>Nouveau : depuis la vue Gantt, une tâche se glisse aussi verticalement vers une autre phase (la phase cible s'entoure en pointillés) ; elle s'insère à la hauteur du dépôt et garde ses dates.</li>
+        <li>Nouveau : les fenêtres d'une tâche et d'une période de gel ont un bouton « Dupliquer » : la tâche copiée se place juste dessous, aux mêmes dates ; le gel copié démarre le lendemain du gel d'origine, avec la même durée.</li>
       </ul>
             <div style="font-weight:700;margin:8px 0 6px;">V5.1:</div><ul style="margin:0 0 10px 18px;padding:0;">
         <li>Nouveau : bibliothèque de plannings dans le cache du navigateur (bouton Ouvrir la bibliothèque) : dossiers, versions, recherche, corbeille, modèles prédéfinis, export et import avec détection des conflits.</li>
@@ -1799,6 +1800,11 @@ function tlPointerMove(e){
   syncDataFields(tlDrag.laneId,tlDrag.taskId); renderTimeline();
 }
 function tlHideTaskPop(){ document.getElementById('task-pop')?.remove(); }
+function dupTask(laneId,taskId){
+  const lane=getLane(laneId), i=lane?lane.tasks.findIndex(x=>x.id===taskId):-1; if(i<0) return;
+  const c=JSON.parse(JSON.stringify(lane.tasks[i])); c.id=tid++;
+  lane.tasks.splice(i+1,0,c); renderData(); renderTimeline(); saveState();
+}
 function tpDate(l,t,k,v){
   const tk=getTask(l,t); if(!tk||!validISO(v)) return;
   tk[k]=v; if(k==='start'&&tk.end<tk.start) tk.end=tk.start; if(k==='end'&&tk.end<tk.start) tk.start=tk.end;
@@ -1821,7 +1827,7 @@ function tlShowTaskPop(ev,laneId,taskId){
     +'<label style="flex:1;min-width:0;">Fin<input type="date" id="tp-end" value="'+(t.end||'')+'" '+di+'></label></div>'
     +'<div id="tp-dur" style="color:#777;font-size:11px;margin-bottom:8px;">Durée : '+dur(t.start,t.end)+'</div>'
     +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;"><label style="display:flex;align-items:center;gap:6px;">Couleur <input type="color" id="tp-color" value="'+col+'" style="width:30px;height:22px;padding:0;border:1px solid #ccc;"></label></div>'
-    +'<div style="display:flex;justify-content:space-between;"><button type="button" id="tp-del" style="padding:5px 10px;border:1px solid #e0b4b4;background:#fff5f5;color:#c0392b;border-radius:6px;cursor:pointer;font-size:12px;">Supprimer</button><button type="button" id="tp-ok" style="padding:5px 14px;border:1px solid #ccc;background:#fff;border-radius:6px;cursor:pointer;font-size:12px;">OK</button></div>';
+    +'<div style="display:flex;justify-content:space-between;"><button type="button" id="tp-del" style="padding:5px 10px;border:1px solid #e0b4b4;background:#fff5f5;color:#c0392b;border-radius:6px;cursor:pointer;font-size:12px;">Supprimer</button><button type="button" id="tp-dup" style="padding:5px 10px;border:1px solid #ccc;background:#fff;border-radius:6px;cursor:pointer;font-size:12px;">Dupliquer</button><button type="button" id="tp-ok" style="padding:5px 14px;border:1px solid #ccc;background:#fff;border-radius:6px;cursor:pointer;font-size:12px;">OK</button></div>';
   document.body.appendChild(pop);
   pop.querySelector('#tp-title').addEventListener('input',function(){ syncTitle(laneId,taskId,this.value); renderTimeline(); });
   pop.querySelector('#tp-start').addEventListener('change',function(){ tpDate(laneId,taskId,'start',this.value); });
@@ -1829,6 +1835,7 @@ function tlShowTaskPop(ev,laneId,taskId){
   pop.querySelector('#tp-color').addEventListener('input',function(){ liveTaskColor(laneId,taskId,this.value); });
   pop.querySelector('#tp-color').addEventListener('change',function(){ t.color=this.value; renderTimeline(); renderData(); saveState(); });
   pop.querySelector('#tp-del').addEventListener('click',function(){ tlHideTaskPop(); askDelTask(laneId,taskId,{shiftKey:false}); });
+  pop.querySelector('#tp-dup').addEventListener('click',function(){ dupTask(laneId,taskId); tlHideTaskPop(); });
   pop.querySelector('#tp-ok').addEventListener('click',tlHideTaskPop);
   const r=pop.getBoundingClientRect();
   pop.style.left=Math.max(8,Math.min(ev.clientX-20,window.innerWidth-r.width-8))+'px';
@@ -5263,7 +5270,7 @@ function openFreezePop(id,x,y){
     +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><label style="display:flex;align-items:center;gap:6px;">Couleur <input type="color" value="'+f.color+'" onchange="setFreeze('+id+',\'color\',this.value)" style="width:30px;height:22px;padding:0;border:1px solid #ccc;"></label></div>'
     +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><span>Opacité</span><input type="range" min="5" max="100" step="5" value="'+pc+'" oninput="document.getElementById(\'fz-op\').textContent=this.value+\'%\';setFreeze('+id+',\'opacity\',this.value)" style="flex:1;min-width:0;"><span id="fz-op" style="min-width:34px;text-align:right;">'+pc+'%</span></div>'
     +'<label style="display:block;margin-bottom:10px;cursor:pointer;"><input type="checkbox" '+(f.full?'checked':'')+' onchange="setFreeze('+id+',\'full\',this.checked)"> Sur toute la hauteur</label>'
-    +'<div style="display:flex;justify-content:space-between;"><button type="button" onclick="delFreeze('+id+');closeFreezePop()" style="padding:5px 10px;border:1px solid #e0b4b4;background:#fff5f5;color:#c0392b;border-radius:6px;cursor:pointer;font-size:12px;">Supprimer</button><button type="button" onclick="closeFreezePop()" style="padding:5px 14px;border:1px solid #ccc;background:#fff;border-radius:6px;cursor:pointer;font-size:12px;">OK</button></div>';
+    +'<div style="display:flex;justify-content:space-between;"><button type="button" onclick="delFreeze('+id+');closeFreezePop()" style="padding:5px 10px;border:1px solid #e0b4b4;background:#fff5f5;color:#c0392b;border-radius:6px;cursor:pointer;font-size:12px;">Supprimer</button><button type="button" onclick="dupFreeze('+id+');closeFreezePop()" style="padding:5px 10px;border:1px solid #ccc;background:#fff;border-radius:6px;cursor:pointer;font-size:12px;">Dupliquer</button><button type="button" onclick="closeFreezePop()" style="padding:5px 14px;border:1px solid #ccc;background:#fff;border-radius:6px;cursor:pointer;font-size:12px;">OK</button></div>';
   document.body.appendChild(d);
   const r=d.getBoundingClientRect();
   d.style.left=Math.max(8,Math.min(x-20,window.innerWidth-r.width-8))+'px';
@@ -5521,6 +5528,12 @@ function addFreeze(preset){
   let last=null; freezes.forEach(f=>{ if(validISO(f.end)){ const d=parseD(f.end); if(!last||d>last) last=d; } });
   const st=last?addDays(last,1):(base||new Date()); const en=addDays(st,6);
   freezes.push(Object.assign({ id:nextFreezeId(), title:'Gel', start:fmt(st), end:fmt(en), color:FREEZE_DEFAULT_COLOR, opacity:FREEZE_DEFAULT_OPACITY, full:true }, preset||{}));
+  renderFreezePanel(); afterFreezeChange();
+}
+function dupFreeze(id){
+  const i=freezes.findIndex(f=>f.id===id); if(i<0) return;
+  const f=freezes[i], len=Math.round((parseD(f.end)-parseD(f.start))/86400000), st=addDays(parseD(f.end),1);
+  freezes.splice(i+1,0,Object.assign({},f,{id:nextFreezeId(),start:fmt(st),end:fmt(addDays(st,len))}));
   renderFreezePanel(); afterFreezeChange();
 }
 function delFreeze(id){ freezes=freezes.filter(f=>f.id!==id); renderFreezePanel(); afterFreezeChange(); }
