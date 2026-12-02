@@ -785,6 +785,7 @@ input[type=checkbox].lib-chk::before{display:none}
         <li>Modifié : « Numéroté » fonctionne pour toutes les unités ; chaque mois porte « Mois XX » (à la ligne si la place manque) ; « Repères » passe en premier.</li>
         <li>Modifié : barre du haut : bouton LOCAL (JSON) avec flèche sur la disquette, menu CACHE, libellés sous les icônes, titres de groupes retirés.</li>
         <li>Modifié : Préférences : « Enregistrement auto en bibliothèque (cache) ».</li>
+        <li>Modifié : sans « Lignes jalons », le trait pointillé des jalons va toujours jusqu'en bas (« Au jalon » est désactivé).</li>
         <li>Modifié : onglet Couches : ordre par défaut (premier plan en haut) : Périodes de gel, Jalons, Barre de temps, Activités, Phases ; le bouton « Valeurs par défaut » reprend l'icône des autres onglets.</li>
       </ul>
             <div style="font-weight:700;margin:8px 0 6px;">V5.1:</div><ul style="margin:0 0 10px 18px;padding:0;">
@@ -1204,6 +1205,15 @@ function toggleJalonsLinesOptions() {
   if (chk && sub) {
     sub.style.display = chk.checked ? 'flex' : 'none';
   }
+  syncDashDotRules();
+}
+// Sans « Lignes jalons », le trait pointillé ne peut aller que jusqu'en bas : « Au jalon » est désactivé
+function syncDashDotRules() {
+  const lines = document.getElementById('chk-jalon-lines')?.checked !== false;
+  const rJ = document.querySelector('input[name="dash-dot-end"][value="jalon"]'), rB = document.querySelector('input[name="dash-dot-end"][value="bottom"]');
+  if (!rJ || !rB) return;
+  rJ.disabled = !lines; if (rJ.parentElement) rJ.parentElement.style.opacity = lines ? '' : '.4';
+  if (!lines && rJ.checked) rB.checked = true;
 }
 function toggleLaneOptions() {
   const chk = document.getElementById('chk-lane-col');
@@ -1214,6 +1224,7 @@ function toggleDashDotOptions() {
   const chk = document.getElementById('chk-dash-dot');
   const sub = document.getElementById('dash-dot-sub');
   if (chk && sub) sub.style.display = chk.checked ? 'flex' : 'none';
+  syncDashDotRules();
 }
 function toggleTachesOptions() {
   const chk = document.getElementById('chk-taches-master');
@@ -1950,7 +1961,7 @@ function renderTimeline(){
   const showJalonsMaster=document.getElementById('chk-jalons-master')?.checked !== false;
   const showJalonsFlags=document.getElementById('chk-jalons-flags')?.checked !== false;
   const showDashDot=document.getElementById('chk-dash-dot')?.checked === true;
-  const dashToBottom=document.querySelector('input[name="dash-dot-end"]:checked')?.value==='bottom';
+  const dashToBottom=document.getElementById('chk-jalon-lines')?.checked===false || document.querySelector('input[name="dash-dot-end"]:checked')?.value==='bottom';
   const showJalonLines=document.getElementById('chk-jalon-lines')?.checked !== false;
   const sc=scaleIdx;
   const dayStep=+document.querySelector('input[name="day-step"]:checked')?.value||1;
