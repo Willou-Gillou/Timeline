@@ -569,7 +569,7 @@ input[type=checkbox].lib-chk::before{display:none}
               <label title="Début du premier mois"><input type="radio" name="tl-start" value="0" onchange="renderTimeline(); saveState()"/> 1er mois</label>
               <label title="Début du mois précédent"><input type="radio" name="tl-start" value="1" onchange="renderTimeline(); saveState()"/> Mois − 1</label>
               <label title="Début de l'avant-dernier mois avant le planning"><input type="radio" name="tl-start" value="2" onchange="renderTimeline(); saveState()"/> Mois − 2</label>
-              <label title="Le début s'ajuste pour que le nom des tâches placé à gauche ne soit ni tronqué ni renvoyé à la ligne"><input type="radio" name="tl-start" value="3" checked onchange="renderTimeline(); saveState()"/> Fit</label>
+              <label title="Le début s'ajuste pour que le nom des tâches placé à gauche ne soit ni tronqué ni renvoyé à la ligne"><input type="radio" name="tl-start" value="3" checked onchange="renderTimeline(); saveState()"/> Auto</label>
             </div>
           </div>
           <div class="fld"><div class="ts-sub">Fin</div>
@@ -577,7 +577,7 @@ input[type=checkbox].lib-chk::before{display:none}
               <label title="Dernier jour du planning"><input type="radio" name="tl-end" value="2" onchange="renderTimeline(); saveState()"/> Dernier jour</label>
               <label title="Fin du dernier mois"><input type="radio" name="tl-end" value="0" onchange="renderTimeline(); saveState()"/> Fin de mois</label>
               <label title="Fin du mois suivant"><input type="radio" name="tl-end" value="1" onchange="renderTimeline(); saveState()"/> Mois + 1</label>
-              <label title="La fin s'ajuste pour que les dates placées à droite des tâches soient toujours visibles"><input type="radio" name="tl-end" value="3" checked onchange="renderTimeline(); saveState()"/> Fit</label>
+              <label title="La fin s'ajuste pour que les dates placées à droite des tâches soient toujours visibles"><input type="radio" name="tl-end" value="3" checked onchange="renderTimeline(); saveState()"/> Auto</label>
             </div>
           </div>
         </div>
@@ -774,9 +774,9 @@ input[type=checkbox].lib-chk::before{display:none}
     <h3 style="margin-bottom:10px;text-align:left;">Historique versions</h3>
     <div style="font-size:13px;line-height:1.5;color:#222;text-align:left;white-space:normal;">
             <div style="font-weight:700;margin:8px 0 6px;">V5.2:</div><ul style="margin:0 0 10px 18px;padding:0;">
-        <li>Modifié : « Gantt en 3D » est activé par défaut, ainsi que « Fit » pour le début et la fin de la période affichée et le type « Petit drapeau » pour les jalons.</li>
-        <li>Nouveau : mode « Fit » dans Période affichée / Début : le début recule pour que le nom des tâches placé à gauche ne soit ni tronqué ni renvoyé à la ligne.</li>
-        <li>Nouveau : mode « Fit » dans Période affichée / Fin : la fin s'étend pour que les dates placées à droite des tâches soient toujours visibles. « 1er du mois » devient « 1er mois ».</li>
+        <li>Modifié : « Gantt en 3D » est activé par défaut, ainsi que « Auto » pour le début et la fin de la période affichée et le type « Petit drapeau » pour les jalons.</li>
+        <li>Nouveau : mode « Auto » dans Période affichée / Début : le début recule pour que le nom des tâches placé à gauche ne soit ni tronqué ni renvoyé à la ligne.</li>
+        <li>Nouveau : mode « Auto » dans Période affichée / Fin : la fin s'étend pour que les dates placées à droite des tâches soient toujours visibles. « 1er du mois » devient « 1er mois ».</li>
         <li>Modifié : quand le titre est dans la tâche, il passe toujours à la ligne automatiquement et reste dans le rectangle ; la ligne s'agrandit au besoin.</li>
         <li>Modifié : barre du haut : le menu disquette propose « Enregistrer dans la bibliothèque (cache) » ; nouveau bouton disquette LOCAL (Exporter macroplanning, fichier JSON) ; fenêtre « Nom de la sauvegarde locale », fermée par Échap.</li>
         <li>Modifié : libellés sous les icônes de la barre du haut : OUVRIR, CACHE, LOCAL, EXPORT, AGENTS ; EXPORT, IMPORT, DIAG, REINIT, DECO ; GUIDE, VERSIONS. Les titres de groupes Planning, Réglages et Aide sont retirés.</li>
@@ -1710,7 +1710,7 @@ function showTab(tab){
 function onScaleChange(v){ setScale(+v); }
 document.querySelectorAll('input[name="task-label-pos"]').forEach(r=>{
   r.addEventListener('change',function(){
-    if(!document.querySelector('input[name="tl-start"][value="3"]').checked){ // le mode « Fit » reste choisi
+    if(!document.querySelector('input[name="tl-start"][value="3"]').checked){ // le mode « Auto » reste choisi
     if(this.value==='left') document.querySelector('input[name="tl-start"][value="1"]').checked=true;
     else document.querySelector('input[name="tl-start"][value="0"]').checked=true; }
     renderTimeline();
