@@ -2532,6 +2532,8 @@ function renderTimeline(){
         laneColorFOG.style.display = 'block';
     });
 
+    // Sans « Lignes jalons » : pas de losange, mais le trait pointillé reste tracé jusqu'en bas
+    if(!showJalonLines&&showJalonsMaster&&showDashDot) lanes.forEach(l=>(l.tasks||[]).forEach(task=>{ if(task.type!=='J'||!validISO(task.end||task.start)) return; const mx=dX(task.end||task.start); _dashExt.push(el('line',{x1:mx,y1:MA+TH,x2:mx,y2:VH,stroke:task.color||'#3498db','stroke-width':1.5,'stroke-dasharray':`${dashLen},${dashGap}`,'pointer-events':'none'})); }));
     rows.forEach((row,ri)=>{
       const ty=rowY+PHH+rows.slice(0,ri).reduce((s,r)=>s+getRowH(r),0);
       const rowHasOnlyJalon = row.tasks.length && row.tasks.every(t=>t.type==='J');
