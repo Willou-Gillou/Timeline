@@ -785,7 +785,7 @@ input[type=checkbox].lib-chk::before{display:none}
         <li>Modifié : « Numéroté » fonctionne pour toutes les unités ; chaque mois porte « Mois XX » (à la ligne si la place manque) ; « Repères » passe en premier.</li>
         <li>Modifié : barre du haut : bouton LOCAL (JSON) avec flèche sur la disquette, menu CACHE, libellés sous les icônes, titres de groupes retirés.</li>
         <li>Modifié : Préférences : « Enregistrement auto en bibliothèque (cache) ».</li>
-        <li>Modifié : onglet Couches : le bouton « Valeurs par défaut » reprend l'icône des autres onglets.</li>
+        <li>Modifié : onglet Couches : ordre par défaut (premier plan en haut) : Périodes de gel, Jalons, Barre de temps, Activités, Phases ; le bouton « Valeurs par défaut » reprend l'icône des autres onglets.</li>
       </ul>
             <div style="font-weight:700;margin:8px 0 6px;">V5.1:</div><ul style="margin:0 0 10px 18px;padding:0;">
         <li>Nouveau : bibliothèque de plannings dans le cache du navigateur (bouton Ouvrir la bibliothèque) : dossiers, versions, recherche, corbeille, modèles prédéfinis, export et import avec détection des conflits.</li>
@@ -1899,7 +1899,7 @@ function computeLaneRows(lane){
 // ═══ RENDER TIMELINE ═════════════════════════════════════════
 let _tlAutoEnd=false, _tlStartExtra=0, _tlEndExtra=0, _tlRefined=false;
 // ═══ SUPERPOSITION (ordre des calques, de l'arrière-plan vers le premier plan) ═══
-const LAYER_DEFAULT=['pha','act','bar','frz','jal'];
+const LAYER_DEFAULT=['pha','act','bar','jal','frz'];
 const LAYER_LABELS={bar:['Barre de temps','Fond, graduations et ligne du jour'],jal:['Jalons','Mâts, drapeaux et losanges'],pha:['Phases','Bandeaux de phase (visible en mode liste)'],act:['Activités','Barres, noms et dates'],frz:['Périodes de gel','Bandeaux, colonnes et jours fériés']};
 let layerOrder=[...LAYER_DEFAULT];
 function sanitizeLayerOrder(a){ if(!Array.isArray(a)||a.length!==LAYER_DEFAULT.length||!LAYER_DEFAULT.every(k=>a.includes(k))) return [...LAYER_DEFAULT]; return a.slice(); }
