@@ -1944,7 +1944,7 @@ function computeLaneRows(lane){
 }
 
 // ═══ RENDER TIMELINE ═════════════════════════════════════════
-let _tlAutoEnd=false, _tlStartExtra=0, _tlEndExtra=0, _tlRefined=false;
+let _tlAutoEnd=false, _tlStartExtra=0, _tlEndExtra=0, _tlRefined=0;
 // ═══ SUPERPOSITION (ordre des calques, de l'arrière-plan vers le premier plan) ═══
 const LAYER_DEFAULT=['pha','act','bar','jal','frz'];
 const LAYER_LABELS={bar:['Barre de temps','Fond, graduations et ligne du jour'],jal:['Jalons','Mâts, drapeaux et losanges'],pha:['Phases','Bandeaux de phase (visible en mode liste)'],act:['Activités','Barres, noms et dates'],frz:['Périodes de gel','Bandeaux, colonnes et jours fériés']};
@@ -2167,7 +2167,7 @@ function renderTimeline(){
     _tLayCache.set(task,c); return c;
   }
   // Mode « Texte » (début de période) : recule le début pour que le nom des tâches placé à gauche tienne sur une seule ligne, sans retour à la ligne ni troncature
-  if(startOpt===3&&(!_tlStartExtra||(_tlEndExtra>0&&!_tlRefined))&&((showTaskLabel&&taskLabelPos==='left')||(showDates&&datesPos==='left'))&&showTachesMaster){
+  if(startOpt===3&&(!_tlStartExtra||_tlRefined<3)&&((showTaskLabel&&taskLabelPos==='left')||(showDates&&datesPos==='left'))&&showTachesMaster){
     const _lblL=showTaskLabel&&taskLabelPos==='left'; const _refine=_tlStartExtra!==0; const W=VW-LL, T0=_refine?(Math.round((maxD-minD)/86400000)+1):(Math.round((new Date(rawMax.getFullYear(),rawMax.getMonth()+1,0)-minD)/86400000)+1); let extra=-Infinity, _needMax=0, _needLane={}; // durée de référence « Fin de mois » : le début ne dépend pas du choix de Fin
     lanes.forEach(l=>(l.tasks||[]).forEach(t=>{
       if(t.type!=='T'||!t.start||!t.end) return;
@@ -2183,7 +2183,7 @@ function renderTimeline(){
     }));
     const _lo=-Math.max(0,Math.floor((rawMin-minD)/86400000)-Math.ceil(14*T0/W)); // le début ne dépasse jamais l'élément le plus ancien (jalon compris)
     extra=isFinite(extra)?Math.max(_lo,Math.min(Math.ceil(extra),730)):0;
-    if(_refine){ if(extra>0){ const o=_tlStartExtra; _tlStartExtra=o+extra; _tlRefined=true; try{ return renderTimeline(); } finally{ _tlStartExtra=o; _tlRefined=false; } } }
+    if(_refine){ if(Math.abs(extra)>=1){ const o=_tlStartExtra, r=_tlRefined; _tlStartExtra=o+extra; _tlRefined=r+1; try{ return renderTimeline(); } finally{ _tlStartExtra=o; _tlRefined=r; } } } // affinage : ajuste (dans les deux sens) jusqu'à l'emplacement exact
     else if(extra!==0){ _tlStartExtra=extra; try{ return renderTimeline(); } finally{ _tlStartExtra=0; } }
   }
   // Mode « Texte » (fin de période) : repousse la fin pour que les dates placées à droite des tâches soient toujours visibles
