@@ -581,7 +581,7 @@ input[type=checkbox].lib-chk::before{display:none}
             </div>
           </div>
           <div class="fld"><div class="ts-sub">Longues périodes</div>
-            <label title="Une période de plus de 2 mois sans début ni fin de tâche, de jalon ou de gel est raccourcie dans l'échelle de temps et repérée par « … »"><input type="checkbox" id="chk-contract" onchange="renderTimeline(); saveState()"/> Contracter les périodes &gt; 2 mois sans échéance</label>
+            <label title="Une période de plus de 2 mois sans début ni fin de tâche, de jalon ou de gel est raccourcie dans l'échelle de temps et repérée par « … »"><input type="checkbox" id="chk-contract" onchange="renderTimeline(); saveState()"/> Contracter les mois entiers sans échéance (≥ 2 mois)</label>
           </div>
         </div>
         <button class="btn btn-reset" type="button" onclick="resetTimeScaleDefaults()"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg> Valeurs par défaut</button>
@@ -787,7 +787,7 @@ input[type=checkbox].lib-chk::before{display:none}
             <div style="font-weight:700;margin:8px 0 6px;">V5.3:</div><ul style="margin:0 0 10px 18px;padding:0;" id="hist-v53">
         <li>Nouveau : Préférences : format des dates FR ou US (jj/mm/aaaa ou mm/jj/aaaa, jours, mois et semaines en anglais).</li>
         <li>Nouveau : Couleurs : dates des tâches en gris ou en noir (leur taille se règle dans Tailles).</li>
-      <li>Nouveau : Échelle de temps : option « Contracter les périodes &gt; 2 mois sans échéance » (raccourcie et repérée par « … »).</li></ul>
+      <li>Nouveau : Échelle de temps : option « Contracter les mois entiers sans échéance (≥ 2 mois) » (raccourcie et repérée par « … »).</li></ul>
             <div style="font-weight:700;margin:8px 0 6px;">V5.2:</div><ul style="margin:0 0 10px 18px;padding:0;">
         <li>Modifié : par défaut, « Gantt en 3D », « Auto » pour début et fin de période, jalons en « Petit drapeau ».</li>
         <li>Nouveau : « Auto » pour le début de période : le premier élément s'affiche juste après le texte de tâche le plus long, au jour près ; un jalon ne passe pas à gauche de la zone de texte de sa phase et étend la période si besoin.</li>
@@ -2037,15 +2037,15 @@ function renderTimeline(){
   const VW=Math.max(1000, _measuredW || 1000);
   tlVW=VW;
   // Contraction des longues périodes : un trou de plus de 2 mois entre deux échéances (début/fin de tâche, jalon, gel) est raccourci
-  const CZ_GAP=62, CZ_MARGIN=14, CZ_W=7, _cz=[];
+  const CZ_GAP=62, CZ_MIN=59, CZ_W=30, _cz=[];
   if(document.getElementById('chk-contract')?.checked===true){
     const ev=new Set();
     lanes.forEach(l=>(l.tasks||[]).forEach(t=>{ [t.start,t.end].forEach(v=>{ if(validISO(v)) ev.add(Math.round((parseD(v)-minD)/86400000)); }); }));
     if(showFreezes) freezes.forEach(f=>{ if(validISO(f.start)&&validISO(f.end)){ ev.add(Math.round((parseD(f.start)-minD)/86400000)); ev.add(Math.round((parseD(f.end)-minD)/86400000)); } });
     const arr=[...ev].sort((a,b)=>a-b);
-    for(let i=1;i<arr.length;i++) if(arr[i]-arr[i-1]>CZ_GAP) { const mon=o=>{ const d=addDays(minD,o); return (8-(d.getDay()||7))%7; }; // jours jusqu'au lundi suivant (0 si lundi)
-      let a=arr[i-1]+CZ_MARGIN; a+=mon(a); let b=arr[i]-CZ_MARGIN; b-=(7-mon(b))%7; // la zone commence et finit un lundi
-      if(b-a>CZ_W) _cz.push({a,b}); }
+    for(let i=1;i<arr.length;i++) if(arr[i]-arr[i-1]>CZ_GAP) { const d1=addDays(minD,arr[i-1]), d2=addDays(minD,arr[i]); // la zone couvre des mois entiers (du 1er du mois suivant au 1er du mois de l'échéance suivante)
+      const a=Math.round((new Date(d1.getFullYear(),d1.getMonth()+1,1)-minD)/86400000), b=Math.round((new Date(d2.getFullYear(),d2.getMonth(),1)-minD)/86400000);
+      if(b-a>=CZ_MIN) _cz.push({a,b}); }
   }
   const virt=t=>{ let r=0; for(const z of _cz){ if(t<=z.a) break; r+=(Math.min(t,z.b)-z.a)*(1-CZ_W/(z.b-z.a)); } return t-r; };
   const vTotal=virt(totalDays);
