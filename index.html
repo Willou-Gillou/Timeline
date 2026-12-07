@@ -708,6 +708,7 @@ input[type=checkbox].lib-chk::before{display:none}
           <label><input type="radio" name="task-date-color" value="gray" checked onchange="setTaskDateColor(this.value)"/> Gris</label>
           <label><input type="radio" name="task-date-color" value="black" onchange="setTaskDateColor(this.value)"/> Noir</label>
         </div>
+        <label style="display:block;margin-top:6px;"><input type="checkbox" id="chk-task-date-bold" onchange="setTaskDateBold(this.checked)"/> Gras</label>
         <div class="grp">Jalons</div>
         <div class="ts-sub" style="margin-top:6px;">Couleur par défaut</div>
         <div class="radio-group seg">
@@ -786,7 +787,7 @@ input[type=checkbox].lib-chk::before{display:none}
     <div style="font-size:13px;line-height:1.5;color:#222;text-align:left;white-space:normal;">
             <div style="font-weight:700;margin:8px 0 6px;">V5.3:</div><ul style="margin:0 0 10px 18px;padding:0;" id="hist-v53">
         <li>Nouveau : Préférences : format des dates FR ou US (jj/mm/aaaa ou mm/jj/aaaa, jours, mois et semaines en anglais).</li>
-        <li>Nouveau : Couleurs : dates des tâches en gris ou en noir (leur taille se règle dans Tailles).</li>
+        <li>Nouveau : Couleurs : dates des tâches en gris ou noir, en gras ou non (leur taille se règle dans Tailles).</li>
       <li>Nouveau : Échelle de temps : option « Contracter les mois entiers sans échéance (≥ 2 mois) » (raccourcie et repérée par « … »).</li></ul>
             <div style="font-weight:700;margin:8px 0 6px;">V5.2:</div><ul style="margin:0 0 10px 18px;padding:0;">
         <li>Modifié : par défaut, « Gantt en 3D », « Auto » pour début et fin de période, jalons en « Petit drapeau ».</li>
@@ -1320,7 +1321,7 @@ function changeJalonSize(d){ jalonRH=Math.max(4,Math.min(80,jalonRH+d)); documen
 function changeJalonS(d){ jalonS=Math.max(5,Math.min(20,jalonS+d)); document.getElementById('jalon-s-val').textContent=jalonS; saveState(); renderTimeline(); }
 let flagMastGap=2;
 let dashLen=4, dashGap=3, flagPadH=6, flagPadV=6, lineW=2, flagW=1.5, flagRowGap=7;
-let taskDateColor='gray';
+let taskDateColor='gray', taskDateBold=false;
 let laneColW=130, laneFontSize=13, taskFontSize=11, taskDateFontSize=8, jalonFontSize=11, jalonDateFontSize=8, todayFontSize=8, tMajorFontSize=10, tMinorUpFontSize=8.5, tMinorLblFontSize=9, headerH=36, sepMargin=0, phaseGap=1, timelineGap=8, todayArrowSize=4;
 function applyHeaderHeight(){ document.body.style.setProperty('--header-h', headerH+'px'); }
 function changeSepMargin(d){
@@ -1350,6 +1351,8 @@ function changeFlagRowGap(d){ flagRowGap=Math.max(0,Math.min(30,flagRowGap+d)); 
 function changeLaneFontSize(d){ laneFontSize=Math.max(8,Math.min(40,laneFontSize+d)); document.getElementById('lane-font-size-val').textContent=laneFontSize; saveState(); renderTimeline(); }
 function changeTaskFontSize(d){ taskFontSize=Math.max(8,Math.min(40,taskFontSize+d)); document.getElementById('task-font-size-val').textContent=taskFontSize; saveState(); renderTimeline(); }
 function setTaskDateColor(v){ taskDateColor=(v==='black'?'black':'gray'); saveState(); renderTimeline(); }
+function setTaskDateBold(v){ taskDateBold=!!v; saveState(); renderTimeline(); }
+function tdW(){ return taskDateBold?'bold':'normal'; }
 function tdCol(g){ return taskDateColor==='black'?'#111':g; }
 function changeTaskDateFontSize(d){ taskDateFontSize=Math.max(6,Math.min(30,taskDateFontSize+d)); document.getElementById('task-date-font-size-val').textContent=taskDateFontSize; saveState(); renderTimeline(); }
 function changeJalonDateFontSize(d){ jalonDateFontSize=Math.max(6,Math.min(30,jalonDateFontSize+d)); const el=document.getElementById('jalon-date-font-size-val'); if(el) el.textContent=jalonDateFontSize; saveState(); renderTimeline(); }
@@ -2694,17 +2697,17 @@ function renderTimeline(){
                 // Dates seules centrées avec clamp
                 const dW=tf.length*taskDateFontSize*0.6;
                 const dCx=Math.min(Math.max(x1+bw/2, LL+dW/2), VW-dW/2);
-                taskHeaderG.appendChild(multiText(dCx,by+bh+2+taskDateFontSize,tf,{'text-anchor':'middle','font-size':taskDateFontSize,fill:tdCol('#666')}));
+                taskHeaderG.appendChild(multiText(dCx,by+bh+2+taskDateFontSize,tf,{'text-anchor':'middle','font-size':taskDateFontSize,'font-weight':tdW(),fill:tdCol('#666')}));
               }
             } else if(datesPos==='left'){
               const dxEnd=Math.max(x1-16, LL+tLay2.dw+4);
-              svg.appendChild(el('text',{x:dxEnd,y:by+bh/2+4,'text-anchor':'end','font-size':taskDateFontSize,fill:tdCol('#999')},tf));
+              svg.appendChild(el('text',{x:dxEnd,y:by+bh/2+4,'text-anchor':'end','font-size':taskDateFontSize,'font-weight':tdW(),fill:tdCol('#999')},tf));
             } else {
               let dxStart=(showTaskLabel&&taskLabelPos==='right')?tLay2.labelX+tLay2.tw+12:x1+bw+6, dAnchor='start';
               if(endChosen===3&&dxStart+tLay2.dw+4>VW){ // mode Texte, extension plafonnée : pas la place à droite (période déjà étendue au maximum) : la date passe à gauche de la barre, sinon est ramenée dans le cadre
                 if(x1-8-tLay2.dw>LL+4){ dxStart=x1-8; dAnchor='end'; } else dxStart=Math.max(LL+2,VW-4-tLay2.dw);
               }
-              svg.appendChild(el('text',{x:dxStart,y:by+bh/2+4,'text-anchor':dAnchor,'font-size':taskDateFontSize,fill:tdCol('#999')},tf));
+              svg.appendChild(el('text',{x:dxStart,y:by+bh/2+4,'text-anchor':dAnchor,'font-size':taskDateFontSize,'font-weight':tdW(),fill:tdCol('#999')},tf));
             }
           }
 
@@ -2961,7 +2964,7 @@ function resetSizesDefaults(){
   renderTimeline();
 }
 function resetPaletteDefaults(){
-  taskDateColor='gray'; { const r=document.querySelector('input[name="task-date-color"][value="gray"]'); if(r) r.checked=true; }
+  taskDateColor='gray'; taskDateBold=false; { const r=document.querySelector('input[name="task-date-color"][value="gray"]'); if(r) r.checked=true; const b=document.getElementById('chk-task-date-bold'); if(b) b.checked=false; }
   timebarColor='#0b0f14'; todaylineColor='#e74c3c'; defaultJalonColorsMode='lane'; defaultTaskJalonPalette=[...DEFAULT_TASK_JALON_PALETTE]; syncPaletteInputs(); shuffleMilestoneColors(); // recolore aussitôt les jalons selon « Aligné Phase »
 }
 
@@ -2981,7 +2984,7 @@ function resetDefaults() {
   dashGap = 3; document.getElementById('dash-gap-val').textContent = 3;
   laneFontSize = 13; document.getElementById('lane-font-size-val').textContent = 13;
   taskFontSize = 11; document.getElementById('task-font-size-val').textContent = 11;
-  taskDateFontSize = 8; document.getElementById('task-date-font-size-val').textContent = 8; taskDateColor='gray'; { const r=document.querySelector('input[name="task-date-color"][value="gray"]'); if(r) r.checked=true; }
+  taskDateFontSize = 8; document.getElementById('task-date-font-size-val').textContent = 8; taskDateColor='gray'; taskDateBold=false; { const r=document.querySelector('input[name="task-date-color"][value="gray"]'); if(r) r.checked=true; const b=document.getElementById('chk-task-date-bold'); if(b) b.checked=false; }
   jalonFontSize = 11; document.getElementById('jalon-font-size-val').textContent = 11;
   jalonDateFontSize = 8; const rjd = document.getElementById('jalon-date-font-size-val'); if(rjd) rjd.textContent = 8;
   todayFontSize = 8; const tfs = document.getElementById('today-font-size-val'); if(tfs) tfs.textContent = 8;
@@ -3268,7 +3271,7 @@ function saveState() {
     flagRowGap,
     laneFontSize,
     taskFontSize,
-    taskDateFontSize, taskDateColor,
+    taskDateFontSize, taskDateColor, taskDateBold,
     jalonFontSize,
     jalonDateFontSize,
     todayFontSize,
@@ -3349,7 +3352,7 @@ saveState._orig = function(){
       flagRowGap,
       laneFontSize,
       taskFontSize,
-      taskDateFontSize, taskDateColor,
+      taskDateFontSize, taskDateColor, taskDateBold,
       jalonFontSize,
       jalonDateFontSize,
       todayFontSize,
@@ -3432,6 +3435,7 @@ function restoreSidebar(s) {
   laneFontSize = s.laneFontSize ?? 13; document.getElementById('lane-font-size-val').textContent = laneFontSize;
   taskFontSize = s.taskFontSize ?? 11; document.getElementById('task-font-size-val').textContent = taskFontSize;
   taskDateFontSize = s.taskDateFontSize ?? 8; document.getElementById('task-date-font-size-val').textContent = taskDateFontSize;
+  taskDateBold = s.taskDateBold===true; { const b=document.getElementById('chk-task-date-bold'); if(b) b.checked=taskDateBold; }
   taskDateColor = s.taskDateColor==='black'?'black':'gray'; { const r=document.querySelector('input[name="task-date-color"][value="'+taskDateColor+'"]'); if(r) r.checked=true; }
   jalonFontSize = s.jalonFontSize ?? 11; document.getElementById('jalon-font-size-val').textContent = jalonFontSize;
   headerH = s.headerH ?? 36; document.getElementById('header-h-val').textContent = headerH;
