@@ -2145,7 +2145,7 @@ function renderTimeline(){
       if(showTaskLabel){
         if(taskLabelPos==='inside'){
           if(bw>24) c.lines=wrapTitle(task.title,Math.max(14,bw-10)); // toujours à la ligne dans la barre : le texte reste dans le rectangle, la ligne s'agrandit au besoin
-          c.need=c.lines.length>1?(c.lines.length*TLH+6)/0.55:0;
+          c.need=c.lines.length>1?c.lines.length*TLH+6+taskRH*0.45:0; // la barre grandit pour contenir le texte
         } else if(taskLabelPos==='left'){
           const dl=(showDates&&datesPos==='left')?c.dw+26:0;
           c.labelX=LL+8;
@@ -2618,7 +2618,7 @@ function renderTimeline(){
           if(!showTachesMaster) return;
           if(!task.start||!task.end)return;
           const x1=dX(task.start), x2=dX(task.end);
-          const rowHh=getRowH(row); const bw=Math.max(8,x2-x1), _bh0=(row.tasks.some(t=>t.type==='J')?jalonRH:taskRH), bh=_bh0*0.55, by=ty+(BELOW_H?Math.max(2,(rowHh-(bh+BELOW_H))/2):(rowHh-bh)/2); // hauteur de barre constante, quel que soit l'emplacement du nom
+          const rowHh=getRowH(row); const bw=Math.max(8,x2-x1), _bh0=(row.tasks.some(t=>t.type==='J')?jalonRH:taskRH), bh=Math.max(_bh0*0.55,(showTaskLabel&&taskLabelPos==='inside'&&showTachesMaster&&bw>24)?taskLay(task).lines.length*TLH+6:0), by=ty+(BELOW_H?Math.max(2,(rowHh-(bh+BELOW_H))/2):(rowHh-bh)/2); // hauteur de barre constante, quel que soit l'emplacement du nom
           if(is3D){ svg.appendChild(el('rect',{x:x1+3,y:by+5,width:bw,height:bh,rx:4,fill:'rgba(0,0,0,0.16)'})); svg.appendChild(el('rect',{x:x1,y:by+3,width:bw,height:bh,rx:4,fill:darken(darken(tc))})); }
           else svg.appendChild(el('rect',{x:x1+2,y:by+2,width:bw,height:bh,rx:4,fill:'rgba(0,0,0,0.07)'}));
           _taskBoxes.push({laneId:lane.id,taskId:task.id,x0:x1,x1:x1+bw,y0:by,y1:by+bh});
