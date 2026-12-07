@@ -2290,7 +2290,7 @@ function renderTimeline(){
       [...timebarGroup.children].forEach(c=>{ const cx=+(c.getAttribute('x1')??c.getAttribute('x')); if(cx>x1-1&&cx<x1+w+1) c.remove(); });
       timebarGroup.appendChild(el('rect',{x:x1,y:MA+1,width:w,height:TH0-2,fill:timebarColor}));
       [x1,x1+w].forEach(x=>timebarGroup.appendChild(el('line',{x1:x,y1:MA,x2:x,y2:MA+TH0,stroke:'rgba(255,255,255,0.55)','stroke-width':1,'stroke-dasharray':'3,3'})));
-      timebarGroup.appendChild(el('text',{x:x1+w/2,y:MA+TH0/2+6,fill:'white','font-size':18,'font-weight':'bold','text-anchor':'middle'},'…'));
+      timebarGroup.appendChild(el('text',{x:x1+w/2,y:MA+14,fill:'white','font-size':tMajorFontSize,'font-weight':'bold','text-anchor':'middle'},'…'));
     });
   }
 
