@@ -2163,13 +2163,13 @@ function renderTimeline(){
     _tLayCache.set(task,c); return c;
   }
   // Mode « Texte » (début de période) : recule le début pour que le nom des tâches placé à gauche tienne sur une seule ligne, sans retour à la ligne ni troncature
-  if(startOpt===3&&(!_tlStartExtra||(_tlEndExtra>0&&!_tlRefined))&&showTaskLabel&&taskLabelPos==='left'&&showTachesMaster){
-    const _refine=_tlStartExtra!==0; const W=VW-LL, T0=_refine?(Math.round((maxD-minD)/86400000)+1):(Math.round((new Date(rawMax.getFullYear(),rawMax.getMonth()+1,0)-minD)/86400000)+1); let extra=-Infinity, _needMax=0, _needLane={}; // durée de référence « Fin de mois » : le début ne dépend pas du choix de Fin
+  if(startOpt===3&&(!_tlStartExtra||(_tlEndExtra>0&&!_tlRefined))&&((showTaskLabel&&taskLabelPos==='left')||(showDates&&datesPos==='left'))&&showTachesMaster){
+    const _lblL=showTaskLabel&&taskLabelPos==='left'; const _refine=_tlStartExtra!==0; const W=VW-LL, T0=_refine?(Math.round((maxD-minD)/86400000)+1):(Math.round((new Date(rawMax.getFullYear(),rawMax.getMonth()+1,0)-minD)/86400000)+1); let extra=-Infinity, _needMax=0, _needLane={}; // durée de référence « Fin de mois » : le début ne dépend pas du choix de Fin
     lanes.forEach(l=>(l.tasks||[]).forEach(t=>{
       if(t.type!=='T'||!t.start||!t.end) return;
-      const tw=Math.max(0,...String(t.title||'').split('\n').map(x=>_meas(x,TFONT)));
+      const tw=_lblL?Math.max(0,...String(t.title||'').split('\n').map(x=>_meas(x,TFONT))):0;
       const dl=showDates&&datesPos==='left'?_meas(`${fmtLabel(parseD(t.start))} - ${fmtLabel(parseD(t.end))}`,DFONT)+26:0;
-      const need=22+tw+dl+12, d=(parseD(t.start)-minD)/86400000;
+      const need=(_lblL?22+tw+dl+12:dl+8), d=(parseD(t.start)-minD)/86400000;
       if(need>=W-20) return; // nom plus large que le planning : on ne peut pas le loger
       const e=(need*T0-d*W)/(W-need); if(e>extra) extra=e; if(need>_needMax) _needMax=need; if(need>(_needLane[l.id]||0)) _needLane[l.id]=need;
     }));
