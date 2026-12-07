@@ -2168,18 +2168,18 @@ function renderTimeline(){
   }
   // Mode « Texte » (début de période) : recule le début pour que le nom des tâches placé à gauche tienne sur une seule ligne, sans retour à la ligne ni troncature
   if(startOpt===3&&(!_tlStartExtra||_tlRefined<3)&&((showTaskLabel&&taskLabelPos==='left')||(showDates&&datesPos==='left'))&&showTachesMaster){
-    const _lblL=showTaskLabel&&taskLabelPos==='left'; const _refine=_tlStartExtra!==0; const W=VW-LL, T0=_refine?(Math.round((maxD-minD)/86400000)+1):(Math.round((new Date(rawMax.getFullYear(),rawMax.getMonth()+1,0)-minD)/86400000)+1); let extra=-Infinity, _needMax=0, _needLane={}; // durée de référence « Fin de mois » : le début ne dépend pas du choix de Fin
+    const _lblL=showTaskLabel&&taskLabelPos==='left'; const _refine=_tlStartExtra!==0; const W=VW-LL, T0=_refine?(Math.round((maxD-minD)/86400000)+1):(Math.round((new Date(rawMax.getFullYear(),rawMax.getMonth()+1,0)-minD)/86400000)+1); const T0v=virt(T0); let extra=-Infinity, _needMax=0, _needLane={}; // en jours « virtuels » (zones contractées comprises). Durée de référence « Fin de mois » : le début ne dépend pas du choix de Fin
     lanes.forEach(l=>(l.tasks||[]).forEach(t=>{
       if(t.type!=='T'||!t.start||!t.end) return;
       const tw=_lblL?Math.max(0,...String(t.title||'').split('\n').map(x=>_meas(x,TFONT))):0;
       const dl=showDates&&datesPos==='left'?_meas(`${fmtLabel(parseD(t.start))} - ${fmtLabel(parseD(t.end))}`,DFONT)+26:0;
-      const need=(_lblL?22+tw+dl+12:dl+8), d=(parseD(t.start)-minD)/86400000;
+      const need=(_lblL?22+tw+dl+12:dl+8), d=virt((parseD(t.start)-minD)/86400000);
       if(need>=W-20) return; // nom plus large que le planning : on ne peut pas le loger
-      const e=(need*T0-d*W)/(W-need); if(e>extra) extra=e; if(need>_needMax) _needMax=need; if(need>(_needLane[l.id]||0)) _needLane[l.id]=need;
+      const e=(need*T0v-d*W)/(W-need); if(e>extra) extra=e; if(need>_needMax) _needMax=need; if(need>(_needLane[l.id]||0)) _needLane[l.id]=need;
     }));
     lanes.forEach(l=>(l.tasks||[]).forEach(t=>{ // un jalon ne se place pas plus à gauche que l'emplacement le plus à gauche possible des tâches
       const nl=_needLane[l.id]; if(t.type!=='J'||!validISO(t.start)||!nl||nl>=W-20) return; // limite propre à la phase du jalon
-      const e=(nl*T0-((parseD(t.start)-minD)/86400000)*W)/(W-nl); if(e>extra) extra=e;
+      const e=(nl*T0v-virt((parseD(t.start)-minD)/86400000)*W)/(W-nl); if(e>extra) extra=e;
     }));
     const _lo=-Math.max(0,Math.floor((rawMin-minD)/86400000)-Math.ceil(14*T0/W)); // le début ne dépasse jamais l'élément le plus ancien (jalon compris)
     extra=isFinite(extra)?Math.max(_lo,Math.min(Math.ceil(extra),730)):0;
@@ -2189,16 +2189,16 @@ function renderTimeline(){
   // Mode « Texte » (fin de période) : repousse la fin pour que les dates placées à droite des tâches soient toujours visibles
   if(endChosen===3&&!_tlEndExtra){
     // fin au jour près : la fin d'affichage est la date à laquelle le texte/les dates le plus long d'une tâche ou d'un jalon est pleinement visible
-    const W=VW-LL, T0=totalDays; let Tn=T0;
+    const W=VW-LL, T0=vTotal; let Tn=T0;
     if(showTachesMaster) lanes.forEach(l=>(l.tasks||[]).forEach(t=>{
       if(t.type!=='T'||!t.start||!t.end) return;
       const dw=showDates&&datesPos==='right'?_meas(`${fmtLabel(parseD(t.start))} - ${fmtLabel(parseD(t.end))}`,DFONT)+4:0;
       const tw=(showTaskLabel&&taskLabelPos==='right')?Math.max(0,...String(t.title||'').split('\n').map(x=>_meas(x,TFONT))):0;
-      const needR=((showTaskLabel&&taskLabelPos==='right')?8+tw+12:6)+dw+4, dEnd=(parseD(t.end)-minD)/86400000;
+      const needR=((showTaskLabel&&taskLabelPos==='right')?8+tw+12:6)+dw+4, dEnd=virt((parseD(t.end)-minD)/86400000);
       if(needR>=W-20) return;
       Tn=Math.max(Tn,(dEnd+1)*W/(W-needR));
     }));
-    allMilestones.forEach(m=>{ const needR=m.lw+6, dEnd=(m.d-minD)/86400000; if(needR>=W-20) return; Tn=Math.max(Tn,(dEnd+1)*W/(W-needR)); });
+    allMilestones.forEach(m=>{ const needR=m.lw+6, dEnd=virt((m.d-minD)/86400000); if(needR>=W-20) return; Tn=Math.max(Tn,(dEnd+1)*W/(W-needR)); });
     const extra=Math.min(Math.ceil(Tn-T0),730);
     if(extra>0){ _tlEndExtra=extra; try{ return renderTimeline(); } finally{ _tlEndExtra=0; } }
   }
