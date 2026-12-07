@@ -2110,7 +2110,7 @@ function renderTimeline(){
   const DATE_BOTTOM_H=(showDates&&datesPos==='bottom')?(taskDateFontSize+14):0;
   const LABEL_BOTTOM_H=(showTaskLabel&&taskLabelPos==='bottom')?(taskFontSize*1.4+10):0;
   const bothBottom=(showDates&&datesPos==='bottom'&&showTaskLabel&&taskLabelPos==='bottom');
-  const BOTTOM_H=bothBottom?Math.max(DATE_BOTTOM_H,LABEL_BOTTOM_H):DATE_BOTTOM_H+LABEL_BOTTOM_H;
+  const BOTTOM_H=bothBottom?Math.max(DATE_BOTTOM_H,LABEL_BOTTOM_H):DATE_BOTTOM_H; // nom sous la barre : n'allonge pas la ligne (même espacement que les autres vues)
   // Noms d'activités : retour à la ligne automatique si le nom toucherait la barre (ou le bord du Gantt), la ligne s'agrandit alors
   const _tCtx=document.createElement('canvas').getContext('2d');
   const _meas=(t,font)=>{ _tCtx.font=font; return _tCtx.measureText(t).width*1.06; };
@@ -2198,14 +2198,14 @@ function renderTimeline(){
     const extra=Math.min(Math.ceil(Tn-T0),730);
     if(extra>0){ _tlEndExtra=extra; try{ return renderTimeline(); } finally{ _tlEndExtra=0; } }
   }
-  const _rowHCache=new Map(), _rowXl=new Map();
+  const _rowHCache=new Map();
   function getRowH(row){
     let v=_rowHCache.get(row); if(v!==undefined) return v;
     const hasJalon=row.tasks.some(t=>t.type==='J');
     let base=(hasJalon?jalonRH:taskRH);
     if(showTachesMaster&&showTaskLabel) row.tasks.forEach(t=>{ if(t.type==='T') base=Math.max(base,taskLay(t).need); });
-    let xl=0; if(showTachesMaster&&LABEL_BOTTOM_H) row.tasks.forEach(t=>{ if(t.type==='T') xl=Math.max(xl,(String(t.title||'').split('\n').length-1)*TLH); }); // titre sur plusieurs lignes sous la barre : reste dans le cadre de la phase
-    v=base+BOTTOM_H+xl; _rowXl.set(row,xl); _rowHCache.set(row,v); return v;
+    if(showTachesMaster&&LABEL_BOTTOM_H&&!bothBottom&&row.tasks.some(t=>t.type==='T')) base=Math.max(base,Math.round((hasJalon?jalonRH:taskRH)*0.55)+taskFontSize+8); // minimum pour que le nom sous la barre ne touche pas la ligne suivante
+    v=base+BOTTOM_H; _rowHCache.set(row,v); return v;
   }
   // Hauteur d'une phase : somme de ses lignes, au minimum de quoi afficher son nom (même formule que le dessin des phases)
   // Nom de phase : retours à la ligne manuels conservés + césure automatique selon la largeur de la colonne
@@ -2231,7 +2231,12 @@ function renderTimeline(){
     return out.length?out:[''];
   };
   const PHH=listMode?Math.max(24,laneFontSize+10):0; // bandeau du nom de phase en mode liste
-  const laneHeightOf=l=>PHH+Math.max(laneRowsCache[l.id].reduce((a,row)=>a+getRowH(row),0), listMode?0:laneLinesOf(l).length*Math.max(12,laneFontSize+2)+8);
+  const _lblSpill=rows=>{ // dernier nom placé sous la barre : si besoin, la phase s'agrandit pour le contenir
+    if(!LABEL_BOTTOM_H||bothBottom||!rows.length||!showTachesMaster) return 0; const row=rows[rows.length-1], rh=getRowH(row), bh=(row.tasks.some(t=>t.type==='J')?jalonRH:taskRH)*0.55;
+    const lines=Math.max(1,...row.tasks.filter(t=>t.type==='T').map(t=>String(t.title||'').split('\n').length));
+    return Math.max(0,Math.max(2,(rh-BOTTOM_H-(bh+taskFontSize+6))/2)+bh+taskFontSize+6+(lines-1)*TLH+2-rh);
+  };
+  const laneHeightOf=l=>PHH+Math.max(laneRowsCache[l.id].reduce((a,row)=>a+getRowH(row),0)+_lblSpill(laneRowsCache[l.id]), listMode?0:laneLinesOf(l).length*Math.max(12,laneFontSize+2)+8);
   let totalH=0; lanes.forEach(l=>{ totalH+=laneHeightOf(l); });
   const VH=TOTAL_TOP+totalH+(totalRows>0 ? Math.max(0,lanes.length-1)*phaseGap : 0)+1;
 
@@ -2613,7 +2618,7 @@ function renderTimeline(){
           if(!showTachesMaster) return;
           if(!task.start||!task.end)return;
           const x1=dX(task.start), x2=dX(task.end);
-          const rowHh=getRowH(row); const bw=Math.max(8,x2-x1), _bh0=(row.tasks.some(t=>t.type==='J')?jalonRH:taskRH), bh=_bh0*0.55, by=ty+(rowHh-BOTTOM_H-(_rowXl.get(row)||0)-bh)/2; // hauteur de barre constante, quel que soit l'emplacement du nom
+          const rowHh=getRowH(row); const bw=Math.max(8,x2-x1), _bh0=(row.tasks.some(t=>t.type==='J')?jalonRH:taskRH), bh=_bh0*0.55, by=ty+(LABEL_BOTTOM_H&&!bothBottom?Math.max(2,(rowHh-BOTTOM_H-(bh+taskFontSize+6))/2):(rowHh-BOTTOM_H-bh)/2); // hauteur de barre constante, quel que soit l'emplacement du nom
           if(is3D){ svg.appendChild(el('rect',{x:x1+3,y:by+5,width:bw,height:bh,rx:4,fill:'rgba(0,0,0,0.16)'})); svg.appendChild(el('rect',{x:x1,y:by+3,width:bw,height:bh,rx:4,fill:darken(darken(tc))})); }
           else svg.appendChild(el('rect',{x:x1+2,y:by+2,width:bw,height:bh,rx:4,fill:'rgba(0,0,0,0.07)'}));
           _taskBoxes.push({laneId:lane.id,taskId:task.id,x0:x1,x1:x1+bw,y0:by,y1:by+bh});
