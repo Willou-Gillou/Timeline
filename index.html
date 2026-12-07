@@ -2037,13 +2037,15 @@ function renderTimeline(){
   const VW=Math.max(1000, _measuredW || 1000);
   tlVW=VW;
   // Contraction des longues périodes : un trou de plus de 2 mois entre deux échéances (début/fin de tâche, jalon, gel) est raccourci
-  const CZ_GAP=62, CZ_MARGIN=14, CZ_W=8, _cz=[];
+  const CZ_GAP=62, CZ_MARGIN=14, CZ_W=7, _cz=[];
   if(document.getElementById('chk-contract')?.checked===true){
     const ev=new Set();
     lanes.forEach(l=>(l.tasks||[]).forEach(t=>{ [t.start,t.end].forEach(v=>{ if(validISO(v)) ev.add(Math.round((parseD(v)-minD)/86400000)); }); }));
     if(showFreezes) freezes.forEach(f=>{ if(validISO(f.start)&&validISO(f.end)){ ev.add(Math.round((parseD(f.start)-minD)/86400000)); ev.add(Math.round((parseD(f.end)-minD)/86400000)); } });
     const arr=[...ev].sort((a,b)=>a-b);
-    for(let i=1;i<arr.length;i++) if(arr[i]-arr[i-1]>CZ_GAP) _cz.push({a:arr[i-1]+CZ_MARGIN,b:arr[i]-CZ_MARGIN});
+    for(let i=1;i<arr.length;i++) if(arr[i]-arr[i-1]>CZ_GAP) { const mon=o=>{ const d=addDays(minD,o); return (8-(d.getDay()||7))%7; }; // jours jusqu'au lundi suivant (0 si lundi)
+      let a=arr[i-1]+CZ_MARGIN; a+=mon(a); let b=arr[i]-CZ_MARGIN; b-=(7-mon(b))%7; // la zone commence et finit un lundi
+      if(b-a>CZ_W) _cz.push({a,b}); }
   }
   const virt=t=>{ let r=0; for(const z of _cz){ if(t<=z.a) break; r+=(Math.min(t,z.b)-z.a)*(1-CZ_W/(z.b-z.a)); } return t-r; };
   const vTotal=virt(totalDays);
