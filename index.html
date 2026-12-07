@@ -2939,8 +2939,8 @@ function renderTimeline(){
   if(todayArrow) svg.appendChild(todayArrow);
   [todayLabel,todayDate,todayArrow].forEach(n=>{ if(n) n.setAttribute('data-ly','bar'); });
   applyLayerOrder(svg,_topAnchor);
-  { const _tt=document.createElementNS('http://www.w3.org/2000/svg','g'); _tt.setAttribute('id','task-text-top'); // titres et dates des tâches : toujours devant toutes les autres formes
-    svg.querySelectorAll('[data-ly="act"] text, text[data-ly="act"]').forEach(t=>{ if(t.textContent==='⠿') return; _tt.appendChild(t); });
+  { const _tt=document.createElementNS('http://www.w3.org/2000/svg','g'); _tt.setAttribute('id','task-text-top'); // titres et dates des tâches et des jalons : toujours devant toutes les autres formes
+    svg.querySelectorAll('[data-ly="act"] text, text[data-ly="act"], [data-ly="jal"] text, text[data-ly="jal"]').forEach(t=>{ if(t.textContent==='⠿') return; _tt.appendChild(t); });
     _topAnchor.before(_tt); }
 }
 
