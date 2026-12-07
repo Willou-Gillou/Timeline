@@ -580,6 +580,9 @@ input[type=checkbox].lib-chk::before{display:none}
               <label title="La fin s'ajuste pour que les dates placées à droite des tâches soient toujours visibles"><input type="radio" name="tl-end" value="3" checked onchange="renderTimeline(); saveState()"/> Auto</label>
             </div>
           </div>
+          <div class="fld"><div class="ts-sub">Longues périodes</div>
+            <label title="Une période de plus de 2 mois sans début ni fin de tâche, de jalon ou de gel est raccourcie dans l'échelle de temps et repérée par « … »"><input type="checkbox" id="chk-contract" onchange="renderTimeline(); saveState()"/> Contracter les périodes &gt; 2 mois sans échéance</label>
+          </div>
         </div>
         <button class="btn btn-reset" type="button" onclick="resetTimeScaleDefaults()"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg> Valeurs par défaut</button>
       </div>
@@ -784,7 +787,7 @@ input[type=checkbox].lib-chk::before{display:none}
             <div style="font-weight:700;margin:8px 0 6px;">V5.3:</div><ul style="margin:0 0 10px 18px;padding:0;" id="hist-v53">
         <li>Nouveau : Préférences : format des dates FR ou US (jj/mm/aaaa ou mm/jj/aaaa, jours et mois en anglais).</li>
         <li>Nouveau : Couleurs : dates des tâches en gris ou en noir (leur taille se règle dans Tailles).</li>
-      </ul>
+      <li>Nouveau : Échelle de temps : option « Contracter les périodes &gt; 2 mois sans échéance » (raccourcie et repérée par « … »).</li></ul>
             <div style="font-weight:700;margin:8px 0 6px;">V5.2:</div><ul style="margin:0 0 10px 18px;padding:0;">
         <li>Modifié : par défaut, « Gantt en 3D », « Auto » pour début et fin de période, jalons en « Petit drapeau ».</li>
         <li>Nouveau : « Auto » pour le début de période : le premier élément s'affiche juste après le texte de tâche le plus long, au jour près ; un jalon ne passe pas à gauche de la zone de texte de sa phase et étend la période si besoin.</li>
@@ -1147,6 +1150,7 @@ function applyTimeScaleDefaults(){
   document.querySelectorAll('input[name="day-step"]').forEach(r=>{ r.checked=(r.value==='5'); });
   const s0=document.querySelector('input[name="tl-start"][value="3"]'); if(s0) s0.checked=true;
   const e0=document.querySelector('input[name="tl-end"][value="3"]'); if(e0) e0.checked=true;
+  const cc=document.getElementById('chk-contract'); if(cc) cc.checked=false;
 }
 
 
@@ -2031,9 +2035,20 @@ function renderTimeline(){
   if(!_measuredW) _measuredW = document.querySelector('.main')?.clientWidth || window.innerWidth || 0;
   const VW=Math.max(1000, _measuredW || 1000);
   tlVW=VW;
-  const PPD=(VW-LL)/totalDays;
-  tlDPP=totalDays/(VW-LL);
-  const dX=d=>{ const dd=d instanceof Date?d:parseD(d); return LL+Math.round((dd-minD)/86400000*PPD); };
+  // Contraction des longues périodes : un trou de plus de 2 mois entre deux échéances (début/fin de tâche, jalon, gel) est raccourci
+  const CZ_GAP=62, CZ_MARGIN=14, CZ_W=8, _cz=[];
+  if(document.getElementById('chk-contract')?.checked===true){
+    const ev=new Set();
+    lanes.forEach(l=>(l.tasks||[]).forEach(t=>{ [t.start,t.end].forEach(v=>{ if(validISO(v)) ev.add(Math.round((parseD(v)-minD)/86400000)); }); }));
+    if(showFreezes) freezes.forEach(f=>{ if(validISO(f.start)&&validISO(f.end)){ ev.add(Math.round((parseD(f.start)-minD)/86400000)); ev.add(Math.round((parseD(f.end)-minD)/86400000)); } });
+    const arr=[...ev].sort((a,b)=>a-b);
+    for(let i=1;i<arr.length;i++) if(arr[i]-arr[i-1]>CZ_GAP) _cz.push({a:arr[i-1]+CZ_MARGIN,b:arr[i]-CZ_MARGIN});
+  }
+  const virt=t=>{ let r=0; for(const z of _cz){ if(t<=z.a) break; r+=(Math.min(t,z.b)-z.a)*(1-CZ_W/(z.b-z.a)); } return t-r; };
+  const vTotal=virt(totalDays);
+  const PPD=(VW-LL)/vTotal;
+  tlDPP=vTotal/(VW-LL);
+  const dX=d=>{ const dd=d instanceof Date?d:parseD(d); return LL+Math.round(virt((dd-minD)/86400000)*PPD); };
 
   // Milestone labels
   const LABEL_LINE_H=jalonFontSize+2,LABEL_PAD=3;
@@ -2269,6 +2284,13 @@ function renderTimeline(){
         cur.setFullYear(cur.getFullYear()+1);
       }
     }
+  }  if(showTimeBar&&_cz.length){ // zones contractées : graduations masquées, repère « … »
+    _cz.forEach(z=>{ const x1=LL+virt(z.a)*PPD, w=CZ_W*PPD; if(x1+w<LL||x1>VW) return;
+      [...timebarGroup.children].forEach(c=>{ const cx=+(c.getAttribute('x1')??c.getAttribute('x')); if(cx>x1-1&&cx<x1+w+1) c.remove(); });
+      timebarGroup.appendChild(el('rect',{x:x1,y:MA+1,width:w,height:TH0-2,fill:timebarColor}));
+      [x1,x1+w].forEach(x=>timebarGroup.appendChild(el('line',{x1:x,y1:MA,x2:x,y2:MA+TH0,stroke:'rgba(255,255,255,0.55)','stroke-width':1,'stroke-dasharray':'3,3'})));
+      timebarGroup.appendChild(el('text',{x:x1+w/2,y:MA+TH0/2+6,fill:'white','font-size':18,'font-weight':'bold','text-anchor':'middle'},'…'));
+    });
   }
 
   // Labels jalons — 1ère passe : lignes dessinées en fin de rendu (au 1er plan)
@@ -3289,6 +3311,7 @@ function saveState() {
     dayStep: document.querySelector('input[name="day-step"]:checked')?.value || '5',
     tlStart: document.querySelector('input[name="tl-start"]:checked')?.value || '3',
     tlEnd: document.querySelector('input[name="tl-end"]:checked')?.value || '3',
+    contractLong: document.getElementById('chk-contract')?.checked === true,
     planningTitle: document.getElementById('planning-title')?.value || '',
     activeTab: document.getElementById('view-data').classList.contains('active') ? 'data' : 'timeline',
     menuOpen: !document.querySelector('.app-body')?.classList.contains('sidebar-closed'),
@@ -3367,6 +3390,7 @@ saveState._orig = function(){
       dayStep: document.querySelector('input[name="day-step"]:checked')?.value || '5',
       tlStart: document.querySelector('input[name="tl-start"]:checked')?.value || '3',
       tlEnd: document.querySelector('input[name="tl-end"]:checked')?.value || '3',
+      contractLong: document.getElementById('chk-contract')?.checked === true,
       planningTitle: document.getElementById('planning-title')?.value || '',
       activeTab: document.getElementById('view-data').classList.contains('active') ? 'data' : 'timeline',
       menuOpen: !document.querySelector('.app-body')?.classList.contains('sidebar-closed'),
@@ -3468,6 +3492,7 @@ function restoreSidebar(s) {
   onDayStepChange(['1','2','5','10'].indexOf(s.dayStep||'5'));
   setRadio('tl-start', s.tlStart || '3');
   setRadio('tl-end', s.tlEnd);
+  setChk('chk-contract', s.contractLong ?? false);
   { const pt = document.getElementById('planning-title'); if (pt) pt.value = s.planningTitle || 'Macro-planning projet'; }
   toggleTitle();
   toggleDatesOptions();
