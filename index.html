@@ -452,7 +452,7 @@ input[type=checkbox].lib-chk::before{display:none}
       Accéder
     </button>
     <p style="color:#5a5957; font-size:10px; margin:16px 0 0 0;">
-      v5.4 &mdash; Accès sécurisé
+      v5.5 &mdash; Accès sécurisé
     </p>
   </div>
 </div>
@@ -469,7 +469,7 @@ input[type=checkbox].lib-chk::before{display:none}
     <button class="btn btn-icon" id="btn-open" type="button" onclick="libOpenUI()" title="Ouvrir la bibliothèque" aria-label="Ouvrir la bibliothèque"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 17a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3.9a2 2 0 0 1-1.69-.9l-.81-1.2a2 2 0 0 0-1.67-.9H8a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2Z"/><path d="M2 8v11a2 2 0 0 0 2 2h14"/></svg><span class="lib-cache">OUVRIR</span></button>
     <button class="btn btn-icon" id="btn-save" type="button" onclick="libSaveMenu(event)" title="Enregistrer dans la bibliothèque (cache)" aria-haspopup="true" aria-label="Enregistrer dans la bibliothèque (cache)"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg><span class="lib-cache">CACHE</span><span class="lib-dirty" id="lib-dirty"></span></button>
     <button class="btn btn-icon" id="btn-exportjson" type="button" onclick="if(libIsBlank()){showToast('Le macro-planning est vide : rien à exporter');return;} promptSaveJSON()" title="Exporter macroplanning (fichier JSON)" aria-label="Exporter macroplanning"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="scale(.78)"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></g><path d="M19.5 14v7.5"/><path d="M16 18.5l3.5 3.5 3.5-3.5"/></svg><span class="lib-cache">LOCAL</span></button>
-    <button class="btn btn-icon" id="btn-export" onclick="toggleExportMenu(event)" title="Exporter le planning (PNG, SVG, PDF)" aria-label="Exporter le planning" aria-haspopup="true" aria-expanded="false"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21"/><path d="m14 19 3 3v-5.5"/><path d="m17 22 3-3"/><circle cx="9" cy="9" r="2"/></svg><span class="lib-cache">EXPORT</span></button>
+    <button class="btn btn-icon" id="btn-export" onclick="toggleExportMenu(event)" title="Exporter le planning (PNG, SVG, PDF, PowerPoint)" aria-label="Exporter le planning" aria-haspopup="true" aria-expanded="false"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21"/><path d="m14 19 3 3v-5.5"/><path d="m17 22 3-3"/><circle cx="9" cy="9" r="2"/></svg><span class="lib-cache">EXPORT</span></button>
     <button class="btn btn-icon" id="btn-png2json" type="button" onclick="toggleConvMenu(event)" title="Conversion vers JSON" aria-label="Conversion vers JSON" aria-haspopup="menu" aria-expanded="false"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1"/><path d="M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1"/></svg><span class="lib-cache">AGENTS</span></button>
   </div>
 
@@ -487,7 +487,7 @@ input[type=checkbox].lib-chk::before{display:none}
     <button class="btn btn-icon" type="button" onclick="openVersionHistory()" title="Historique des versions" aria-label="Historique des versions"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="lib-cache">VERSIONS</span></button>
   </div>
   </div>
-  <div class="topbar-right"><span class="brand-ver">v5.4</span></div>
+  <div class="topbar-right"><span class="brand-ver">v5.5</span></div>
 </div>
 </div>
 <div id="drag-tip"></div>
@@ -525,6 +525,7 @@ input[type=checkbox].lib-chk::before{display:none}
   <button class="btn" role="menuitem" onclick="closeExportMenu();copyMacroPlanningImage()" title="Image PNG"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M5 12v-7a2 2 0 0 1 2-2h7l5 5v4"/><path d="M5 18h1.5a1.5 1.5 0 0 0 0-3h-1.5v6"/><path d="M11 21v-6l3 6v-6"/><path d="M20 15h-1a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h1v-3"/></svg> PNG</button>
   <button class="btn" role="menuitem" onclick="closeExportMenu();exportSVG()" title="SVG vectoriel"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M5 12v-7a2 2 0 0 1 2-2h7l5 5v4"/><path d="M7 15H5a1 1 0 0 0-1 1v.5a1 1 0 0 0 1 1h1a1 1 0 0 1 1 1v.5a1 1 0 0 1-1 1H4"/><path d="M10 15l1.5 6l1.5-6"/><path d="M20 15h-1a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h1v-3"/></svg> SVG</button>
   <button class="btn" role="menuitem" onclick="closeExportMenu();exportPDF()" title="PDF vectoriel (via l'impression)"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M5 12v-7a2 2 0 0 1 2-2h7l5 5v4"/><path d="M5 18h1.5a1.5 1.5 0 0 0 0-3h-1.5v6"/><path d="M17 18h2"/><path d="M20 15h-3v6"/><path d="M11 15v6h1a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2h-1z"/></svg> PDF</button>
+  <button class="btn" role="menuitem" onclick="closeExportMenu();exportPPTX()" title="PowerPoint (formes et textes modifiables)"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M5 12v-7a2 2 0 0 1 2-2h7l5 5v4"/><path d="M5 21v-6h1.5a1.5 1.5 0 0 1 0 3h-1.5"/><path d="M11 21v-6h1.5a1.5 1.5 0 0 1 0 3h-1.5"/><path d="M17 15h3"/><path d="M18.5 15v6"/></svg> PowerPoint</button>
   <button class="btn" role="menuitem" onclick="closeExportMenu();copyPlanningToClipboard()" title="Copier l'image du planning dans le presse-papier"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M21 14H11"/><path d="m15 10-4 4 4 4"/></svg> Copier vers presse-papier</button>
 </div>
 <div class="app-shell">
@@ -785,6 +786,7 @@ input[type=checkbox].lib-chk::before{display:none}
   <div class="modal-box" style="max-width:760px;max-height:80vh;overflow-y:auto;overflow-x:hidden;">
     <h3 style="margin-bottom:10px;text-align:left;">Historique versions</h3>
     <div style="font-size:13px;line-height:1.5;color:#222;text-align:left;white-space:normal;">
+            <div style="font-weight:700;margin:8px 0 6px;">V5.5:</div><ul style="margin:0 0 10px 18px;padding:0;" id="hist-v55"><li>Nouveau : export PowerPoint (.pptx) : une diapositive aux formes et textes modifiables, alignés sur la vue Gantt.</li><li>Modifié : en format de date US, « aujourd'hui » devient « Today ».</li></ul>
             <div style="font-weight:700;margin:8px 0 6px;">V5.4:</div><ul style="margin:0 0 10px 18px;padding:0;" id="hist-v54"><li>Correction : vue Données : une date de fin antérieure au début (ou l'inverse) n'est plus possible ; l'autre date suit.</li></ul>
             <div style="font-weight:700;margin:8px 0 6px;">V5.3:</div><ul style="margin:0 0 10px 18px;padding:0;" id="hist-v53">
         <li>Nouveau : Préférences : format des dates FR ou US (jj/mm/aaaa ou aaaa/mm/jj, jours, mois et semaines en anglais).</li>
@@ -5287,6 +5289,175 @@ function buildExportSvg(){
   while(clone.firstChild) g.appendChild(clone.firstChild);
   out.appendChild(g);
   return { svg:out, W, H:H+T };
+}
+// ═══ EXPORT POWERPOINT (.pptx) : formes et textes natifs, alignés sur la vue Gantt ═══
+// Écrit à la main (aucune bibliothèque) : archive ZIP sans compression + XML PresentationML.
+const _crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function _crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=_crcT[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zipStore(files){ // files: [{name, data:Uint8Array}]
+  const enc=new TextEncoder(), parts=[], cen=[]; let off=0;
+  const u16=n=>[n&255,(n>>8)&255], u32=n=>[n&255,(n>>8)&255,(n>>16)&255,(n>>>24)&255];
+  files.forEach(f=>{
+    const nm=enc.encode(f.name), crc=_crc32(f.data), sz=f.data.length;
+    const lh=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(sz),...u32(sz),...u16(nm.length),...u16(0)]);
+    parts.push(lh,nm,f.data);
+    cen.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(sz),...u32(sz),...u16(nm.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nm);
+    off+=lh.length+nm.length+sz;
+  });
+  let cs=0; cen.forEach(c=>cs+=c.length);
+  const end=new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(cs),...u32(off),0,0]);
+  return new Blob([...parts,...cen,end],{type:'application/vnd.openxmlformats-officedocument.presentationml.presentation'});
+}
+function _xe(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function buildPptxSlideXml(b){
+  const svg=b.svg, W=b.W, H=b.H, EMU=914400, SW=13.333, SH=7.5, M=0.25;
+  const s=Math.min((SW-2*M)/W,(SH-2*M)/H);                 // pouces par pixel SVG (échelle uniforme)
+  const ox=(SW-W*s)/2, oy=(SH-H*s)/2;                      // centrage sur la diapositive
+  const E=v=>Math.round(v*EMU);
+  const cv=document.createElement('canvas').getContext('2d');
+  const col=(c,op)=>{ // couleur CSS -> {hex, alpha 0..1} ou null
+    if(c==null||c===''||c==='none'||c==='transparent') return null;
+    cv.fillStyle='#000'; cv.fillStyle=c; let v=cv.fillStyle, a=1, h;
+    if(v[0]==='#') h=v.slice(1);
+    else { const m=v.match(/[\d.]+/g).map(Number); h=[m[0],m[1],m[2]].map(x=>('0'+Math.round(x).toString(16)).slice(-2)).join(''); if(m.length>3) a=m[3]; }
+    a*= (op==null?1:op); return a<=0.005?null:{hex:h.toUpperCase(),alpha:a};
+  };
+  const fnum=(e,n,d)=>{const v=parseFloat(e.getAttribute(n)); return isNaN(v)?(d||0):v;};
+  const gradients={}; svg.querySelectorAll('linearGradient').forEach(g=>{gradients[g.id]=g;});
+  const clr=c=>'<a:srgbClr val="'+c.hex+'">'+(c.alpha<0.999?'<a:alpha val="'+Math.round(c.alpha*100000)+'"/>':'')+'</a:srgbClr>';
+  const fillXml=(e,opMul)=>{
+    const f=e.getAttribute('fill'); if(f==null) return '<a:solidFill><a:srgbClr val="000000"/></a:solidFill>';
+    const gm=f.match(/^url\(#(.+)\)$/);
+    if(gm){ const g=gradients[gm[1]]; if(!g) return '<a:noFill/>';
+      const st=[...g.querySelectorAll('stop')].map(x=>{const c=col(x.getAttribute('stop-color'),parseFloat(x.getAttribute('stop-opacity')||1)*opMul)||{hex:'FFFFFF',alpha:0.0001};return '<a:gs pos="'+Math.round(parseFloat(x.getAttribute('offset'))*100000)+'">'+clr(c)+'</a:gs>';}).join('');
+      const ang=Math.round(Math.atan2(fnum(g,'y2',0)-fnum(g,'y1',0),fnum(g,'x2',1)-fnum(g,'x1',0))*180/Math.PI*60000);
+      return '<a:gradFill rotWithShape="1"><a:gsLst>'+st+'</a:gsLst><a:lin ang="'+((ang+21600000)%21600000)+'" scaled="0"/></a:gradFill>'; }
+    const c=col(f,(e.hasAttribute('fill-opacity')?parseFloat(e.getAttribute('fill-opacity')):1)*opMul);
+    return c?'<a:solidFill>'+clr(c)+'</a:solidFill>':'<a:noFill/>';
+  };
+  const lnXml=(e,opMul)=>{
+    const c=col(e.getAttribute('stroke'),(e.hasAttribute('stroke-opacity')?parseFloat(e.getAttribute('stroke-opacity')):1)*opMul);
+    if(!c) return '<a:ln><a:noFill/></a:ln>';
+    const w=fnum(e,'stroke-width',1), da=e.getAttribute('stroke-dasharray');
+    let dash=''; if(da&&da!=='none'){ const n=da.split(/[ ,]+/).map(Number).filter(x=>x>=0); const k=n[0]||3; dash=k<=2?'<a:prstDash val="sysDot"/>':k<=4?'<a:prstDash val="sysDash"/>':'<a:prstDash val="dash"/>'; }
+    const join=e.getAttribute('stroke-linejoin')==='round'?'<a:round/>':'<a:miter lim="800000"/>';
+    return '<a:ln w="'+Math.max(1,E(w*s))+'" cap="flat">'+'<a:solidFill>'+clr(c)+'</a:solidFill>'+dash+join+'</a:ln>';
+  };
+  let id=2; const out=[];
+  const shape=(name,x,y,w,h,geom,e,opMul,extra)=>{
+    out.push('<p:sp><p:nvSpPr><p:cNvPr id="'+(id++)+'" name="'+_xe(name)+'"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm'+((extra&&extra.xfrm)||'')+'><a:off x="'+E(ox+x*s)+'" y="'+E(oy+y*s)+'"/><a:ext cx="'+Math.max(0,E(w*s))+'" cy="'+Math.max(0,E(h*s))+'"/></a:xfrm>'+geom+((extra&&extra.nofill)?'<a:noFill/>':fillXml(e,opMul))+lnXml(e,opMul)+'</p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="fr-FR"/></a:p></p:txBody></p:sp>');
+  };
+  // transformation cumulée (translate / scale / rotate / matrix) d'un élément
+  const parseTr=t=>{ let m=[1,0,0,1,0,0]; if(!t) return m; const re=/(\w+)\(([^)]*)\)/g; let r;
+    const mul=(a,b)=>[a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];
+    while((r=re.exec(t))){ const n=r[2].split(/[ ,]+/).filter(x=>x!=='').map(Number); let k=null;
+      if(r[1]==='translate') k=[1,0,0,1,n[0],n[1]||0];
+      else if(r[1]==='scale') k=[n[0],0,0,n[1]==null?n[0]:n[1],0,0];
+      else if(r[1]==='matrix') k=n;
+      else if(r[1]==='rotate'){ const a=n[0]*Math.PI/180,c=Math.cos(a),sn=Math.sin(a); k=[c,sn,-sn,c,0,0]; if(n.length>2){ k=mul(mul([1,0,0,1,n[1],n[2]],k),[1,0,0,1,-n[1],-n[2]]); } }
+      if(k) m=mul(m,k); }
+    return m; };
+  const mmul=(a,b)=>[a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];
+  const ap=(m,x,y)=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]];
+  const hidden=e=>{ const st=e.getAttribute('style')||''; return e.getAttribute('display')==='none'||/display:\s*none|visibility:\s*hidden/.test(st); };
+  const walk=(node,m,op)=>{
+    [...node.children].forEach(e=>{
+      const tag=e.tagName; if(['defs','linearGradient','stop','title','desc','clipPath'].includes(tag)||hidden(e)) return;
+      const mm=mmul(m,parseTr(e.getAttribute('transform')));
+      const o=op*(e.hasAttribute('opacity')?parseFloat(e.getAttribute('opacity')):1);
+      if(tag==='g'){ walk(e,mm,o); return; }
+      const rot=Math.atan2(mm[1],mm[0])*180/Math.PI, sc=Math.hypot(mm[0],mm[1])||1;
+      if(tag==='rect'){
+        const x=fnum(e,'x'),y=fnum(e,'y'),w=fnum(e,'width'),h=fnum(e,'height'); if(w<=0||h<=0) return;
+        const p1=ap(mm,x,y), p2=ap(mm,x+w,y+h), rx=fnum(e,'rx',0)*sc, ww=Math.abs(p2[0]-p1[0]), hh=Math.abs(p2[1]-p1[1]);
+        if(!col(e.getAttribute('fill'),1)&&!/^url/.test(e.getAttribute('fill')||'')&&!col(e.getAttribute('stroke'),1)) return;
+        const geom=rx>0?'<a:prstGeom prst="roundRect"><a:avLst><a:gd name="adj" fmla="val '+Math.min(50000,Math.round(rx/Math.min(ww,hh)*100000))+'"/></a:avLst></a:prstGeom>':'<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>';
+        shape('Rectangle',Math.min(p1[0],p2[0]),Math.min(p1[1],p2[1]),ww,hh,geom,e,o); return; }
+      if(tag==='circle'||tag==='ellipse'){
+        const cx=fnum(e,'cx'),cy=fnum(e,'cy'),rx=tag==='circle'?fnum(e,'r'):fnum(e,'rx'),ry=tag==='circle'?fnum(e,'r'):fnum(e,'ry'); const c=ap(mm,cx,cy);
+        shape('Cercle',c[0]-rx*sc,c[1]-ry*sc,2*rx*sc,2*ry*sc,'<a:prstGeom prst="ellipse"><a:avLst/></a:prstGeom>',e,o); return; }
+      if(tag==='line'){
+        const a=ap(mm,fnum(e,'x1'),fnum(e,'y1')), c=ap(mm,fnum(e,'x2'),fnum(e,'y2'));
+        if(!col(e.getAttribute('stroke'),1)) return;
+        const fl=(c[0]<a[0]?' flipH="1"':'')+(c[1]<a[1]?' flipV="1"':'');
+        shape('Ligne',Math.min(a[0],c[0]),Math.min(a[1],c[1]),Math.abs(c[0]-a[0]),Math.abs(c[1]-a[1]),'<a:prstGeom prst="line"><a:avLst/></a:prstGeom>',e,o,{xfrm:fl,nofill:true}); return; }
+      if(tag==='polygon'||tag==='polyline'||tag==='path'){
+        let pts=[], closed=tag!=='polyline';
+        if(tag==='path'){ // droites uniquement (M, L, H, V, Z) : c'est tout ce que dessine l'application
+          const re=/([MLHVZmlhvz])\s*([^MLHVZmlhvz]*)/g; let r,cx=0,cy=0; closed=false;
+          while((r=re.exec(e.getAttribute('d')||''))){ const n=(r[2].match(/-?[\d.]+(?:e-?\d+)?/g)||[]).map(Number), c=r[1];
+            if(c==='M'||c==='L'){ for(let i=0;i+1<n.length;i+=2){cx=n[i];cy=n[i+1];pts.push([cx,cy]);} }
+            else if(c==='H'){ cx=n[0]; pts.push([cx,cy]); } else if(c==='V'){ cy=n[0]; pts.push([cx,cy]); }
+            else if(c==='Z'||c==='z') closed=true; }
+        } else { const n=(e.getAttribute('points')||'').trim().split(/[ ,]+/).map(Number); for(let i=0;i+1<n.length;i+=2) pts.push([n[i],n[i+1]]); }
+        if(pts.length<2) return; pts=pts.map(p=>ap(mm,p[0],p[1]));
+        const x0=Math.min(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),x1=Math.max(...pts.map(p=>p[0])),y1=Math.max(...pts.map(p=>p[1]));
+        const w=Math.max(x1-x0,0.01),h=Math.max(y1-y0,0.01), L=v=>Math.round(v*s*EMU);
+        const pp=pts.map((p,i)=>(i?'<a:lnTo>':'<a:moveTo>')+'<a:pt x="'+L(p[0]-x0)+'" y="'+L(p[1]-y0)+'"/>'+(i?'</a:lnTo>':'</a:moveTo>')).join('')+(closed?'<a:close/>':'');
+        shape(closed?'Forme':'Trait',x0,y0,w,h,'<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="r" b="b"/><a:pathLst><a:path w="'+L(w)+'" h="'+L(h)+'">'+pp+'</a:path></a:pathLst></a:custGeom>',e,o,closed?null:{nofill:true}); return; }
+      if(tag==='text'){
+        const c=col(e.getAttribute('fill')==null?'#000':e.getAttribute('fill'),(e.hasAttribute('fill-opacity')?parseFloat(e.getAttribute('fill-opacity')):1)*o);
+        if(!c) return;
+        const fs=fnum(e,'font-size',12), bold=/bold|[6-9]00/.test(e.getAttribute('font-weight')||''), it=e.getAttribute('font-style')==='italic';
+        const anchor=e.getAttribute('text-anchor')||'start', al=anchor==='middle'?'ctr':anchor==='end'?'r':'l';
+        let lines=[]; const tsp=[...e.children].filter(t=>t.tagName==='tspan');
+        const bx=fnum(e,'x'), by=fnum(e,'y');
+        if(tsp.length){ let cy=by,cx=bx; tsp.forEach(t=>{ if(t.hasAttribute('x')) cx=fnum(t,'x'); if(t.hasAttribute('y')) cy=fnum(t,'y'); const dy=t.getAttribute('dy'); if(dy) cy+=/em$/.test(dy)?parseFloat(dy)*fs:parseFloat(dy)||0; lines.push({t:t.textContent,x:cx,y:cy}); }); }
+        else lines.push({t:e.textContent,x:bx,y:by});
+        cv.font=(bold?'bold ':'')+(it?'italic ':'')+fs+'px "Segoe UI", Arial, sans-serif';
+        lines.forEach(L=>{
+          if(!L.t||!L.t.trim()) return;
+          const w0=cv.measureText(L.t).width, wd=w0*1.15+fs, hd=fs*1.35;
+          const left=al==='ctr'?L.x-wd/2:al==='r'?L.x-wd:L.x, top=L.y-fs*1.08;     // ligne de base ≈ haut + 1,08 × corps (Segoe UI)
+          let cxm=left+wd/2, cym=top+hd/2; const pc=ap(mm,cxm,cym);
+          const wpx=wd*sc, hpx=hd*sc, ex=bodyRot(rot);
+          out.push('<p:sp><p:nvSpPr><p:cNvPr id="'+(id++)+'" name="Texte"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm'+ex+'><a:off x="'+E(ox+(pc[0]-wpx/2)*s)+'" y="'+E(oy+(pc[1]-hpx/2)*s)+'"/><a:ext cx="'+E(wpx*s)+'" cy="'+E(hpx*s)+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr>'
+            +'<p:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="t"><a:noAutofit/></a:bodyPr><a:lstStyle/><a:p><a:pPr algn="'+al+'"><a:lnSpc><a:spcPct val="100000"/></a:lnSpc></a:pPr><a:r><a:rPr lang="fr-FR" sz="'+Math.max(100,Math.round(fs*sc*s*72*100))+'" b="'+(bold?1:0)+'" i="'+(it?1:0)+'" dirty="0">'+'<a:solidFill>'+clr(c)+'</a:solidFill><a:latin typeface="Segoe UI"/><a:cs typeface="Segoe UI"/></a:rPr><a:t>'+_xe(L.t)+'</a:t></a:r></a:p></p:txBody></p:sp>');
+        });
+        return; }
+    });
+  };
+  const bodyRot=r=>{ const d=((Math.round(r*1000)/1000)%360+360)%360; return d?' rot="'+Math.round(d*60000)+'"':''; };
+  walk(svg,[1,0,0,1,0,0],1);
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>'+out.join('')+'</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>';
+}
+function buildPptxBlob(b,title){
+  const NSP='xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
+  const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', R='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const rel=(arr)=>H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+arr.map(a=>'<Relationship Id="'+a[0]+'" Type="'+R+'/'+a[1]+'" Target="'+a[2]+'"/>').join('')+'</Relationships>';
+  const grp='<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>';
+  const tc=(n,h)=>'<a:'+n+'><a:srgbClr val="'+h+'"/></a:'+n+'>';
+  const theme=H+'<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Macro Planning"><a:themeElements><a:clrScheme name="MP">'+tc('dk1','000000')+tc('lt1','FFFFFF')+tc('dk2','2C3E50')+tc('lt2','F9F9F9')+tc('accent1','297FB8')+tc('accent2','27AE60')+tc('accent3','E67E22')+tc('accent4','F1C40F')+tc('accent5','C0392B')+tc('accent6','9B59B6')+tc('hlink','297FB8')+tc('folHlink','9B59B6')+'</a:clrScheme><a:fontScheme name="MP"><a:majorFont><a:latin typeface="Segoe UI"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont><a:minorFont><a:latin typeface="Segoe UI"/><a:ea typeface=""/><a:cs typeface=""/></a:minorFont></a:fontScheme><a:fmtScheme name="MP"><a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst><a:lnStyleLst><a:ln w="9525"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="19050"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="28575"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>';
+  const master=H+'<p:sldMaster '+NSP+'><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree>'+grp+'</p:spTree></p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst></p:sldMaster>';
+  const layout=H+'<p:sldLayout '+NSP+' type="blank" preserve="1"><p:cSld name="Vide"><p:spTree>'+grp+'</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>';
+  const pres=H+'<p:presentation '+NSP+'><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst><p:sldId id="256" r:id="rId2"/></p:sldIdLst><p:sldSz cx="12192000" cy="6858000"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>';
+  const ct=H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/><Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/><Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/><Override PartName="/ppt/slides/slide1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/><Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>';
+  const core=H+'<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>'+_xe(title||'Macro-planning')+'</dc:title><dc:creator>Macro Planning</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">'+new Date().toISOString().replace(/\.\d+Z$/,'Z')+'</dcterms:created></cp:coreProperties>';
+  const enc=new TextEncoder(), f=(n,t)=>({name:n,data:enc.encode(t)});
+  return zipStore([
+    f('[Content_Types].xml',ct),
+    f('_rels/.rels',rel([['rId1','officeDocument','ppt/presentation.xml']]).replace('</Relationships>','<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>')),
+    f('docProps/core.xml',core),
+    f('ppt/presentation.xml',pres),
+    f('ppt/_rels/presentation.xml.rels',rel([['rId1','slideMaster','slideMasters/slideMaster1.xml'],['rId2','slide','slides/slide1.xml']])),
+    f('ppt/slideMasters/slideMaster1.xml',master),
+    f('ppt/slideMasters/_rels/slideMaster1.xml.rels',rel([['rId1','slideLayout','../slideLayouts/slideLayout1.xml'],['rId2','theme','../theme/theme1.xml']])),
+    f('ppt/slideLayouts/slideLayout1.xml',layout),
+    f('ppt/slideLayouts/_rels/slideLayout1.xml.rels',rel([['rId1','slideMaster','../slideMasters/slideMaster1.xml']])),
+    f('ppt/theme/theme1.xml',theme),
+    f('ppt/slides/slide1.xml',buildPptxSlideXml(b)),
+    f('ppt/slides/_rels/slide1.xml.rels',rel([['rId1','slideLayout','../slideLayouts/slideLayout1.xml']]))
+  ]);
+}
+function exportPPTX(){
+  const b=buildExportSvg(); if(!b){ showToast('Rien à exporter : planning vide.'); return; }
+  let blob; try{ blob=buildPptxBlob(b,(document.getElementById('planning-title')?.value||'').trim()); }catch(err){ console.error(err); showToast('Export PowerPoint impossible.'); return; }
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=exportFileBase()+'.pptx';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  showToast('PowerPoint exporté.');
 }
 function exportSVG(){
   const b=buildExportSvg(); if(!b){ showToast('Rien à exporter : planning vide.'); return; }
