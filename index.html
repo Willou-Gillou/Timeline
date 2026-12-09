@@ -2863,7 +2863,7 @@ function renderTimeline(){
           const arrowTip = dy-8-Math.max(1.5,todayArrowSize*0.35)/2; // pointe juste au-dessus du bord du rond
           const arrowTop = arrowTip-Math.round(todayArrowSize*0.8);
           const labelY = arrowTop-5;
-          todayLabel=el('text',{x:tx,y:labelY,'text-anchor':'middle',fill:'white','font-size':todayFontSize,'font-weight':'bold'},"aujourd'hui");
+          todayLabel=el('text',{x:tx,y:labelY,'text-anchor':'middle',fill:'white','font-size':todayFontSize,'font-weight':'bold'},(dateUS()?'Today':"aujourd'hui"));
           svg.appendChild(todayLabel);
           todayArrow=el('path',{d:`M ${tx-aw} ${arrowTop} L ${tx} ${arrowTip} L ${tx+aw} ${arrowTop}`,stroke:'#ffffff','stroke-width':Math.max(1.5, todayArrowSize*0.35),'stroke-linecap':'round','stroke-linejoin':'round',fill:'none',opacity:'1'});
         }
