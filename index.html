@@ -655,7 +655,7 @@ input[type=checkbox].lib-chk::before{display:none}
             <label><input type="radio" name="dates-pos" value="right" checked onchange="renderTimeline(); saveState()"/> Droite</label>
             <label><input type="radio" name="dates-pos" value="bottom" onchange="renderTimeline(); saveState()"/> Bas</label></div>
           </div>
-          <label title="Nombre de jours ouvrés (hors week-ends et jours fériés français), du début à la fin incluse, affiché à droite dans la barre"><input type="checkbox" id="chk-task-wd" onchange="renderTimeline(); saveState()"/> Jours ouvrés dans la tâche</label>
+          <label title="Nombre de jours ouvrés (hors week-ends et jours fériés français), du début à la fin incluse, affiché au centre de la barre"><input type="checkbox" id="chk-task-wd" onchange="renderTimeline(); saveState()"/> Jours ouvrés dans la tâche</label>
         </div>
 
         <button class="btn btn-reset" type="button" onclick="resetAfficherDefaults()"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg> Valeurs par défaut</button>
@@ -2162,7 +2162,7 @@ function renderTimeline(){
       if(showTaskWD){ c.wd=workDays(task.start,task.end)+' j'; c.wdw=_meas(c.wd,DFONT); if(bw<c.wdw+26) c.wd=''; } // trop étroite : pas de nombre
       if(showTaskLabel){
         if(taskLabelPos==='inside'){
-          if(bw>24) c.lines=wrapTitle(task.title,Math.max(14,bw-10-(c.wd?2*(c.wdw+10):0))); // toujours à la ligne dans la barre : le texte reste dans le rectangle, la ligne s'agrandit au besoin
+          if(bw>24) c.lines=wrapTitle((task.title||'')+(c.wd?(task.title?' · ':'')+c.wd:''),Math.max(14,bw-10)); // jours ouvrés : à la suite du titre, centrés ensemble // toujours à la ligne dans la barre : le texte reste dans le rectangle, la ligne s'agrandit au besoin
           c.need=c.lines.length>1?c.lines.length*TLH+6+taskRH*0.45:0; // la barre grandit pour contenir le texte
         } else if(taskLabelPos==='left'){
           const dl=(showDates&&datesPos==='left')?c.dw+26:0;
@@ -2683,7 +2683,7 @@ function renderTimeline(){
             }
           }
 
-          if(showTaskWD){ const wl=taskLay(task); if(wl.wd){ const wt=el('text',{x:x1+bw-Math.min(8,bw/4)-3,y:by+bh/2+taskDateFontSize/2-1,'text-anchor':'end','font-size':taskDateFontSize,'font-weight':'600',fill:'rgba(255,255,255,0.92)','pointer-events':'none'},wl.wd); wt.setAttribute('data-ly','act'); taskHeaderG.appendChild(wt); } } // jours ouvrés, à droite dans la barre
+          if(showTaskWD&&!(showTaskLabel&&taskLabelPos==='inside'&&bw>24)){ const wl=taskLay(task); if(wl.wd){ const wt=el('text',{x:x1+bw/2,y:by+bh/2+taskDateFontSize/2-1,'text-anchor':'middle','font-size':taskDateFontSize,'font-weight':'600',fill:'rgba(255,255,255,0.92)','pointer-events':'none'},wl.wd); wt.setAttribute('data-ly','act'); taskHeaderG.appendChild(wt); } } // jours ouvrés centrés dans la barre (avec le titre s'il est « Dedans »)
 
           // Affichage date tâche si activé
           if(showDates){
@@ -5078,9 +5078,10 @@ function logoutApp() {
 }
 // ═══ VERSIONS : test = vX.Y.Z · test (un incrément par modification) ; prod = vX.Y (regroupe tous les incréments jusqu'à X.Y) ═══
 // À chaque réplication en prod : APP_VER passe à X.(Y+1).0 ; les incréments X.Y.n précédents forment alors l'entrée « V X.(Y+1) » de la prod.
-const APP_VER='5.4.2';
+const APP_VER='5.4.3';
 const HIST_RECENT=[ // du plus récent au plus ancien ; les versions jusqu'à 5.4 sont dans le HTML ci-dessous
-  {v:'5.4.2', items:["Nouveau : Affichage / Tâches : « Jours ouvrés dans la tâche » affiche, à droite dans la barre, le nombre de jours ouvrés (hors week-ends et jours fériés français)."]},
+  {v:'5.4.3', items:["Modifié : « Jours ouvrés dans la tâche » centrés dans la barre (à la suite du titre quand il est dans la barre)."]},
+  {v:'5.4.2', items:["Nouveau : Affichage / Tâches : « Jours ouvrés dans la tâche » affiche, au centre de la barre, le nombre de jours ouvrés (hors week-ends et jours fériés français)."]},
   {v:'5.4.1', items:["Modifié : Préférences : « Langue et format des dates »."]}
 ];
 const IS_TEST_ENV=/(^|\.)github\.io$|^localhost$|^$/.test(location.hostname);
