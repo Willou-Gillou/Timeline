@@ -655,6 +655,7 @@ input[type=checkbox].lib-chk::before{display:none}
             <label><input type="radio" name="dates-pos" value="right" checked onchange="renderTimeline(); saveState()"/> Droite</label>
             <label><input type="radio" name="dates-pos" value="bottom" onchange="renderTimeline(); saveState()"/> Bas</label></div>
           </div>
+          <label title="Nombre de jours ouvrés (hors week-ends et jours fériés français), du début à la fin incluse, affiché à droite dans la barre"><input type="checkbox" id="chk-task-wd" onchange="renderTimeline(); saveState()"/> Jours ouvrés dans la tâche</label>
         </div>
 
         <button class="btn btn-reset" type="button" onclick="resetAfficherDefaults()"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg> Valeurs par défaut</button>
@@ -1190,6 +1191,13 @@ function frHolidays(y){
     {d:new Date(y,6,14),name:'Fête nationale'}, {d:new Date(y,7,15),name:'Assomption'}, {d:new Date(y,10,1),name:'Toussaint'},
     {d:new Date(y,10,11),name:'Armistice 1918'}, {d:new Date(y,11,25),name:'Noël'}
   ];
+}
+const _holSetCache={};
+function _holSet(y){ if(!_holSetCache[y]) _holSetCache[y]=new Set(frHolidays(y).map(h=>h.d.getTime())); return _holSetCache[y]; }
+function workDays(s,e){ // jours ouvrés du début à la fin incluse : hors samedi, dimanche et jours fériés (France)
+  if(!s||!e) return 0; const a=parseD(s), b=parseD(e); if(!(a<=b)) return 0; let n=0;
+  for(let d=new Date(a.getFullYear(),a.getMonth(),a.getDate()); d<=b; d.setDate(d.getDate()+1)){ const w=d.getDay(); if(w!==0&&w!==6&&!_holSet(d.getFullYear()).has(d.getTime())) n++; }
+  return n;
 }
 function frHolidaysBetween(d1,d2){
   const out=[]; for(let y=d1.getFullYear();y<=d2.getFullYear();y++) frHolidays(y).forEach(h=>{ if(h.d>=d1&&h.d<=d2) out.push(h); });
@@ -1996,6 +2004,7 @@ function renderTimeline(){
   const datesPos=document.querySelector('input[name="dates-pos"]:checked')?.value||'right';
   const showTaskLabel=document.getElementById('chk-task-label').checked;
   const showTaskDashDot=document.getElementById('chk-task-dash-dot')?.checked !== false;
+  const showTaskWD=document.getElementById('chk-task-wd')?.checked === true; // jours ouvrés dans la barre
   const taskLabelPos=document.querySelector('input[name="task-label-pos"]:checked')?.value||'left';
   const showTachesMaster=document.getElementById('chk-taches-master')?.checked !== false;
   const showJalonsMaster=document.getElementById('chk-jalons-master')?.checked !== false;
@@ -2145,14 +2154,15 @@ function renderTimeline(){
   const _tLayCache=new Map();
   function taskLay(task){
     let c=_tLayCache.get(task); if(c) return c;
-    c={lines:String(task.title||'').split('\n'), tw:0, dw:0, tf:'', labelX:0, need:0};
+    c={lines:String(task.title||'').split('\n'), tw:0, dw:0, tf:'', labelX:0, need:0, wd:'', wdw:0};
     if(task.type==='T' && task.start && task.end){
       const x1=dX(task.start), x2=dX(task.end), bw=Math.max(8,x2-x1);
       c.tf=`${fmtLabel(parseD(task.start))} - ${fmtLabel(parseD(task.end))}`;
       c.dw=showDates?_meas(c.tf,DFONT):0;
+      if(showTaskWD){ c.wd=workDays(task.start,task.end)+' j'; c.wdw=_meas(c.wd,DFONT); if(bw<c.wdw+26) c.wd=''; } // trop étroite : pas de nombre
       if(showTaskLabel){
         if(taskLabelPos==='inside'){
-          if(bw>24) c.lines=wrapTitle(task.title,Math.max(14,bw-10)); // toujours à la ligne dans la barre : le texte reste dans le rectangle, la ligne s'agrandit au besoin
+          if(bw>24) c.lines=wrapTitle(task.title,Math.max(14,bw-10-(c.wd?2*(c.wdw+10):0))); // toujours à la ligne dans la barre : le texte reste dans le rectangle, la ligne s'agrandit au besoin
           c.need=c.lines.length>1?c.lines.length*TLH+6+taskRH*0.45:0; // la barre grandit pour contenir le texte
         } else if(taskLabelPos==='left'){
           const dl=(showDates&&datesPos==='left')?c.dw+26:0;
@@ -2673,6 +2683,8 @@ function renderTimeline(){
             }
           }
 
+          if(showTaskWD){ const wl=taskLay(task); if(wl.wd){ const wt=el('text',{x:x1+bw-Math.min(8,bw/4)-3,y:by+bh/2+taskDateFontSize/2-1,'text-anchor':'end','font-size':taskDateFontSize,'font-weight':'600',fill:'rgba(255,255,255,0.92)','pointer-events':'none'},wl.wd); wt.setAttribute('data-ly','act'); taskHeaderG.appendChild(wt); } } // jours ouvrés, à droite dans la barre
+
           // Affichage date tâche si activé
           if(showDates){
             const tLay2=taskLay(task);
@@ -2972,7 +2984,7 @@ function resetAfficherDefaults(){
 function resetSizesDefaults(){
   taskRH = 24; jalonRH = 16; jalonS = 10; flagPadH = 6; flagPadV = 6; flagMastGap = 2; flagRowGap = 7; flagW = 1.5; lineW = 2; dashLen = 4; dashGap = 3; laneFontSize = 13; taskFontSize = 11; taskDateFontSize = 8; jalonFontSize = 11; jalonDateFontSize = 8; todayFontSize = 8; tMajorFontSize = 10; tMinorUpFontSize = 8.5; tMinorLblFontSize = 9; headerH = 36; sepMargin = 0; todayArrowSize = 4;
   phaseGap = 1; timelineGap = 8;
-  { const ft=document.querySelector('input[name="flag-type"][value="small"]'); if(ft) ft.checked=true; const dd=document.getElementById('chk-dash-dot'); if(dd) dd.checked=false; const de=document.querySelector('input[name="dash-dot-end"][value="jalon"]'); if(de) de.checked=true; toggleDashDotOptions(); const td=document.getElementById('chk-task-dash-dot'); if(td) td.checked=true; }
+  { const ft=document.querySelector('input[name="flag-type"][value="small"]'); if(ft) ft.checked=true; const dd=document.getElementById('chk-dash-dot'); if(dd) dd.checked=false; const de=document.querySelector('input[name="dash-dot-end"][value="jalon"]'); if(de) de.checked=true; toggleDashDotOptions(); const td=document.getElementById('chk-task-dash-dot'); if(td) td.checked=true; const tw=document.getElementById('chk-task-wd'); if(tw) tw.checked=false; }
   laneColW = 130; { const e=document.getElementById('lane-col-w'); if(e) e.value=130; const v=document.getElementById('lane-col-w-val'); if(v) v.textContent=130; }
   document.getElementById('sep-margin-val').textContent=0; document.documentElement.style.setProperty('--sep-margin','0px'); document.getElementById('header-h-val').textContent=36; applyHeaderHeight(); const tas=document.getElementById('today-arrow-size-val'); if(tas) tas.textContent=4;
   const pairs=[['task-size-val',24],['jalon-size-val',16],['jalon-s-val',10],['flag-padh-val',6],['flag-padv-val',6],['flag-mast-gap-val',2],['lbl-flag-row-gap',7],['lbl-flag-w',1.5],['lbl-line-w',2],['dash-dash-val',4],['dash-gap-val',3],['lane-font-size-val',13],['task-font-size-val',11],['task-date-font-size-val',8],['jalon-font-size-val',11],['jalon-date-font-size-val',8],['today-font-size-val',8],['tmajor-font-size-val',10],['tminor-up-font-size-val',8.5],['tminor-lbl-font-size-val',9],['header-h-val',36],['sep-margin-val',0],['today-arrow-size-val',4],['phase-gap-val',6],['timeline-gap-val',8]];
@@ -3326,6 +3338,7 @@ function saveState() {
     showDates: document.getElementById('chk-dates')?.checked,
     showTaskLabel: document.getElementById('chk-task-label')?.checked,
     showTaskDashDot: document.getElementById('chk-task-dash-dot')?.checked,
+    showTaskWD: document.getElementById('chk-task-wd')?.checked,
     datesPos: document.querySelector('input[name="dates-pos"]:checked')?.value || 'right',
     jalonLinePos: document.querySelector('input[name="jalon-line-pos"]:checked')?.value || 'last',
       laneView: document.querySelector('input[name="lane-view"]:checked')?.value || 'col',
@@ -3405,6 +3418,7 @@ saveState._orig = function(){
       showDates: document.getElementById('chk-dates')?.checked,
       showTaskLabel: document.getElementById('chk-task-label')?.checked,
       showTaskDashDot: document.getElementById('chk-task-dash-dot')?.checked,
+      showTaskWD: document.getElementById('chk-task-wd')?.checked,
       datesPos: document.querySelector('input[name="dates-pos"]:checked')?.value || 'right',
       jalonLinePos: document.querySelector('input[name="jalon-line-pos"]:checked')?.value || 'last',
       laneView: document.querySelector('input[name="lane-view"]:checked')?.value || 'col',
@@ -3499,6 +3513,7 @@ function restoreSidebar(s) {
   setChk('chk-dates', s.showDates);
   setChk('chk-task-label', s.showTaskLabel);
   setChk('chk-task-dash-dot', s.showTaskDashDot ?? true);
+  setChk('chk-task-wd', s.showTaskWD ?? false);
 
   if(typeof toggleTodayLineOptions==='function') toggleTodayLineOptions();
   if(typeof toggleFreezesOptions==='function') toggleFreezesOptions();
@@ -5063,8 +5078,9 @@ function logoutApp() {
 }
 // ═══ VERSIONS : test = vX.Y.Z · test (un incrément par modification) ; prod = vX.Y (regroupe tous les incréments jusqu'à X.Y) ═══
 // À chaque réplication en prod : APP_VER passe à X.(Y+1).0 ; les incréments X.Y.n précédents forment alors l'entrée « V X.(Y+1) » de la prod.
-const APP_VER='5.4.1';
+const APP_VER='5.4.2';
 const HIST_RECENT=[ // du plus récent au plus ancien ; les versions jusqu'à 5.4 sont dans le HTML ci-dessous
+  {v:'5.4.2', items:["Nouveau : Affichage / Tâches : « Jours ouvrés dans la tâche » affiche, à droite dans la barre, le nombre de jours ouvrés (hors week-ends et jours fériés français)."]},
   {v:'5.4.1', items:["Modifié : Préférences : « Langue et format des dates »."]}
 ];
 const IS_TEST_ENV=/(^|\.)github\.io$|^localhost$|^$/.test(location.hostname);
