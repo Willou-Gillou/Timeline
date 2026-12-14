@@ -452,7 +452,7 @@ input[type=checkbox].lib-chk::before{display:none}
       Accéder
     </button>
     <p style="color:#5a5957; font-size:10px; margin:16px 0 0 0;">
-      v5.4 &mdash; Accès sécurisé
+      <span class="app-ver-text">v5.4</span> &mdash; Accès sécurisé
     </p>
   </div>
 </div>
@@ -487,7 +487,7 @@ input[type=checkbox].lib-chk::before{display:none}
     <button class="btn btn-icon" type="button" onclick="openVersionHistory()" title="Historique des versions" aria-label="Historique des versions"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="lib-cache">VERSIONS</span></button>
   </div>
   </div>
-  <div class="topbar-right"><span class="brand-ver">v5.4</span></div>
+  <div class="topbar-right"><span class="brand-ver app-ver-text">v5.4</span></div>
 </div>
 </div>
 <div id="drag-tip"></div>
@@ -786,6 +786,7 @@ input[type=checkbox].lib-chk::before{display:none}
   <div class="modal-box" style="max-width:760px;max-height:80vh;overflow-y:auto;overflow-x:hidden;">
     <h3 style="margin-bottom:10px;text-align:left;">Historique versions</h3>
     <div style="font-size:13px;line-height:1.5;color:#222;text-align:left;white-space:normal;">
+<div id="hist-recent"></div>
             <div style="font-weight:700;margin:8px 0 6px;">V5.4:</div><ul style="margin:0 0 10px 18px;padding:0;" id="hist-v54"><li>Correction : vue Données : une date de fin antérieure au début (ou l'inverse) n'est plus possible ; l'autre date suit.</li><li>Nouveau : export PowerPoint (.pptx) : une diapositive aux formes et textes modifiables, alignés sur la vue Gantt.</li><li>Modifié : en format de date US, « aujourd'hui » devient « Today ».</li></ul>
             <div style="font-weight:700;margin:8px 0 6px;">V5.3:</div><ul style="margin:0 0 10px 18px;padding:0;" id="hist-v53">
         <li>Nouveau : Préférences : format des dates FR ou US (jj/mm/aaaa ou aaaa/mm/jj, jours, mois et semaines en anglais).</li>
@@ -5060,6 +5061,33 @@ function logoutApp() {
   sessionStorage.removeItem(LICENSE_SESSION_KEY);
   location.reload();
 }
+// ═══ VERSIONS : test = vX.Y.Z · test (un incrément par modification) ; prod = vX.Y (regroupe tous les incréments jusqu'à X.Y) ═══
+// À chaque réplication en prod : APP_VER passe à X.(Y+1).0 ; les incréments X.Y.n précédents forment alors l'entrée « V X.(Y+1) » de la prod.
+const APP_VER='5.4.1';
+const HIST_RECENT=[ // du plus récent au plus ancien ; les versions jusqu'à 5.4 sont dans le HTML ci-dessous
+  {v:'5.4.1', items:["Modifié : Préférences : « Langue et format des dates »."]}
+];
+const IS_TEST_ENV=/(^|\.)github\.io$|^localhost$|^$/.test(location.hostname);
+function appVerLabel(){ return IS_TEST_ENV ? 'v'+APP_VER+' · test' : 'v'+APP_VER.split('.').slice(0,2).join('.'); }
+function renderRecentHistory(){
+  const host=document.getElementById('hist-recent'); if(!host) return;
+  const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const hd=t=>'<div style="font-weight:700;margin:8px 0 6px;">'+t+':</div>';
+  const ul=a=>'<ul style="margin:0 0 10px 18px;padding:0;">'+a.map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul>';
+  const mm=APP_VER.split('.').map(Number); let html='';
+  if(IS_TEST_ENV){ HIST_RECENT.forEach(h=>{ html+=hd('V'+h.v)+ul(h.items); }); }
+  else { // prod : un bloc « V X.Y » par version publiée, qui regroupe les incréments X.(Y-1).n
+    const groups={};
+    HIST_RECENT.forEach(h=>{ const p=h.v.split('.').map(Number); const key=p[0]+'.'+(p[1]+1); if(p[0]*1000+p[1]+1<=mm[0]*1000+mm[1]) (groups[key]=groups[key]||[]).push(...h.items); });
+    Object.keys(groups).sort((x,y)=>{const a=x.split('.').map(Number),b=y.split('.').map(Number);return (b[0]-a[0])||(b[1]-a[1]);}).forEach(k=>{ html+=hd('V'+k)+ul(groups[k]); });
+  }
+  host.innerHTML=html;
+}
+function applyVersionInfo(){
+  document.querySelectorAll('.app-ver-text').forEach(e=>{ e.textContent=appVerLabel(); });
+  renderRecentHistory();
+}
+applyVersionInfo();
 function openVersionHistory(){
   const el=document.getElementById('version-history-overlay');
   if(el) el.style.display='flex';
