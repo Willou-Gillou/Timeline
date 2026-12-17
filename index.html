@@ -599,8 +599,13 @@ input[type=checkbox].lib-chk::before{display:none}
         <button type="button" role="tab" id="dtab-layers" aria-selected="false" aria-controls="layers-body" onclick="showDisplayTab('layers')">Couches</button>
       </div></div>
       <div class="radio-group" id="afficher-body" role="tabpanel" aria-labelledby="dtab-elements" style="margin-top:10px;">
-        <label><input type="checkbox" id="chk-3d" checked onchange="renderTimeline(); saveState()"/> Gantt en 3D</label>
-        <label title="Avec le Gantt en 3D : tâches en volume (face avant, dessus et côté) comme des blocs"><input type="checkbox" id="chk-3d-block" onchange="renderTimeline(); saveState()"/> Tâches en bloc (3D)</label>
+        <label><input type="checkbox" id="chk-3d" checked onchange="toggle3DOptions(); renderTimeline(); saveState()"/> Gantt en 3D</label>
+        <div class="sub-options" id="d3-sub">
+          <div class="seg seg3"><label><input type="radio" name="d3-shape" value="square" onchange="setD3Shape(this.value)"/> Carré</label>
+          <label><input type="radio" name="d3-shape" value="round" checked onchange="setD3Shape(this.value)"/> Arrondi</label>
+          <label><input type="radio" name="d3-shape" value="cyl" onchange="setD3Shape(this.value)"/> Cylindre</label></div>
+          <div class="row"><span class="row-l">Profondeur</span><div class="step"><button type="button" onclick="changeD3Depth(-1)" aria-label="Diminuer">−</button><span id="d3-depth-val">5</span><button type="button" onclick="changeD3Depth(1)" aria-label="Augmenter">+</button></div></div>
+        </div>
         <label><input type="checkbox" id="chk-title" checked onchange="toggleTitle()"/> Titre planning</label>
         <label><input type="checkbox" id="chk-todayline" checked onchange="toggleTodayLineOptions(); renderTimeline(); saveState()"/> Ligne de temps</label>
           <div class="sub-options" id="todayline-sub">
@@ -1029,6 +1034,11 @@ function dur(s,e){ if(!s||!e)return '-'; const d=Math.round((parseD(e)-parseD(s)
 // injecté via innerHTML DOIT être wrappé dans esc(). Ne jamais injecter de champ
 // texte libre directement dans un template littéral sans esc().
 function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+let d3Shape='round', d3Depth=5; // Gantt en 3D : forme des tâches (square | round | cyl) et profondeur en px
+function toggle3DOptions(){ const e=document.getElementById('d3-sub'); if(e) e.style.display=document.getElementById('chk-3d')?.checked?'flex':'none'; }
+function syncD3UI(){ const r=document.querySelector('input[name="d3-shape"][value="'+d3Shape+'"]'); if(r) r.checked=true; const v=document.getElementById('d3-depth-val'); if(v) v.textContent=d3Depth; toggle3DOptions(); }
+function setD3Shape(v){ d3Shape=v; saveState(); renderTimeline(); }
+function changeD3Depth(d){ d3Depth=Math.max(1,Math.min(12,d3Depth+d)); syncD3UI(); saveState(); renderTimeline(); }
 function lighten(hex,a){ try{ const n=parseInt(hex.slice(1),16); a=a||55; const f=v=>Math.min(255,v+a).toString(16).padStart(2,'0'); return '#'+f(n>>16)+f((n>>8)&0xff)+f(n&0xff); }catch(e){return hex;} }
 function darken(hex){ try{ const n=parseInt(hex.slice(1),16); const f=v=>Math.max(0,v-40).toString(16).padStart(2,'0'); return '#'+f(n>>16)+f((n>>8)&0xff)+f(n&0xff); }catch(e){return hex;} }
 function getLane(id){ return lanes.find(l=>l.id===id); }
@@ -2268,7 +2278,7 @@ function renderTimeline(){
 
   svg.appendChild(el('rect',{x:0,y:0,width:VW,height:VH,fill:'#f9f9f9'}));
   const is3D=document.getElementById('chk-3d')?.checked===true;
-  const blk3D=is3D&&document.getElementById('chk-3d-block')?.checked===true; // tâches en bloc : face avant + dessus + côté
+  const blk3D=is3D; // 3D : tâches en volume (carré, arrondi ou cylindre)
   if(is3D){
     const defs3=el('defs',{}); const gr=el('linearGradient',{id:'g3d',x1:0,y1:0,x2:0,y2:1});
     [[0,'#fff',0.35],[0.5,'#fff',0],[1,'#000',0.12]].forEach(([o,c,a])=>gr.appendChild(el('stop',{offset:o,'stop-color':c,'stop-opacity':a})));
@@ -2640,24 +2650,38 @@ function renderTimeline(){
           if(!task.start||!task.end)return;
           const x1=dX(task.start), x2=dX(task.end);
           const rowHh=getRowH(row); const bw=Math.max(8,x2-x1), _bh0=(row.tasks.some(t=>t.type==='J')?jalonRH:taskRH), bh=Math.max(_bh0*0.55,(showTaskLabel&&taskLabelPos==='inside'&&showTachesMaster&&bw>24)?taskLay(task).lines.length*TLH+6:0), by=ty+(BELOW_H?Math.max(2,(rowHh-(bh+BELOW_H))/2):(rowHh-bh)/2); // hauteur de barre constante, quel que soit l'emplacement du nom
-          const bd=blk3D?Math.max(3,Math.min(6,bh*0.4)):0, box=bd*0.85, boy=-bd; // profondeur du bloc : vers le haut et la droite
+          const bd=blk3D?d3Depth:0, box=bd*0.85, boy=-bd, isCyl=blk3D&&d3Shape==='cyl', isRnd=blk3D&&d3Shape==='round', rr=isRnd?Math.min(bh/2,7):(blk3D?0:4);
+          const ex=isCyl?Math.min(bd,bw/2.5):0; // cylindre : demi-largeur de l'ellipse des bouts
           if(blk3D){
-            svg.appendChild(el('rect',{x:x1+4,y:by+4,width:bw+box,height:bh,rx:1,fill:'rgba(0,0,0,0.13)'}));
-            svg.appendChild(el('polygon',{points:`${x1+bw},${by} ${x1+bw+box},${by+boy} ${x1+bw+box},${by+bh+boy} ${x1+bw},${by+bh}`,fill:darken(darken(tc)),stroke:'rgba(0,0,0,0.25)','stroke-width':0.6,'stroke-linejoin':'round'}));
-            svg.appendChild(el('polygon',{points:`${x1},${by} ${x1+box},${by+boy} ${x1+bw+box},${by+boy} ${x1+bw},${by}`,fill:lighten(tc,60),stroke:'rgba(0,0,0,0.25)','stroke-width':0.6,'stroke-linejoin':'round'}));
+            if(isCyl){
+              let defs=svg.querySelector('defs'); if(!defs){ defs=document.createElementNS('http://www.w3.org/2000/svg','defs'); svg.insertBefore(defs,svg.firstChild); }
+              const gid='cg'+tc.replace('#',''); if(!svg.querySelector('#'+gid)){ const g=document.createElementNS('http://www.w3.org/2000/svg','linearGradient'); g.setAttribute('id',gid); g.setAttribute('x1','0'); g.setAttribute('y1','0'); g.setAttribute('x2','0'); g.setAttribute('y2','1');
+                [[0,lighten(tc,30)],[0.22,lighten(tc,75)],[0.55,tc],[1,darken(darken(tc))]].forEach(([o,c])=>{ const st=document.createElementNS('http://www.w3.org/2000/svg','stop'); st.setAttribute('offset',o); st.setAttribute('stop-color',c); g.appendChild(st); }); defs.appendChild(g); }
+              const gf='url(#'+gid+')', cy=by+bh/2;
+              svg.appendChild(el('rect',{x:x1+3,y:by+4,width:bw,height:bh,rx:bh/2,fill:'rgba(0,0,0,0.13)'}));
+              svg.appendChild(el('ellipse',{cx:x1+ex,cy:cy,rx:Math.max(ex,0.01),ry:bh/2,fill:gf}));
+              svg.appendChild(el('rect',{x:x1+ex,y:by,width:Math.max(0,bw-2*ex),height:bh,fill:gf}));
+              svg.appendChild(el('ellipse',{cx:x1+bw-ex,cy:cy,rx:Math.max(ex,0.01),ry:bh/2,fill:lighten(tc,28),stroke:'rgba(0,0,0,0.25)','stroke-width':0.6}));
+            } else {
+              svg.appendChild(el('rect',{x:x1+4,y:by+4,width:bw+box,height:bh,rx:Math.max(1,rr),fill:'rgba(0,0,0,0.13)'}));
+              const side=darken(darken(tc)), n=Math.max(1,Math.ceil(bd));
+              if(isRnd){ for(let i=n;i>=1;i--) svg.appendChild(el('rect',{x:x1+box*i/n,y:by+boy*i/n,width:bw,height:bh,rx:rr,fill:side,stroke:'rgba(0,0,0,0.2)','stroke-width':0.5})); }
+              else svg.appendChild(el('polygon',{points:`${x1+bw},${by} ${x1+bw+box},${by+boy} ${x1+bw+box},${by+bh+boy} ${x1+bw},${by+bh}`,fill:side,stroke:'rgba(0,0,0,0.25)','stroke-width':0.6,'stroke-linejoin':'round'}));
+              svg.appendChild(el('polygon',{points:`${x1+rr},${by} ${x1+rr+box},${by+boy} ${x1+bw-rr+box},${by+boy} ${x1+bw-rr},${by}`,fill:lighten(tc,60),stroke:isRnd?'none':'rgba(0,0,0,0.25)','stroke-width':0.6,'stroke-linejoin':'round'}));
+            }
           } else if(is3D){ svg.appendChild(el('rect',{x:x1+3,y:by+5,width:bw,height:bh,rx:4,fill:'rgba(0,0,0,0.16)'})); svg.appendChild(el('rect',{x:x1,y:by+3,width:bw,height:bh,rx:4,fill:darken(darken(tc))})); }
           else svg.appendChild(el('rect',{x:x1+2,y:by+2,width:bw,height:bh,rx:4,fill:'rgba(0,0,0,0.07)'}));
           _taskBoxes.push({laneId:lane.id,taskId:task.id,x0:x1,x1:x1+bw,y0:by,y1:by+bh});
-          const barEl=el('rect',{x:x1,y:by,width:bw,height:bh,rx:blk3D?0:4,fill:tc,cursor:'grab'}); if(blk3D){ barEl.setAttribute('stroke','rgba(0,0,0,0.25)'); barEl.setAttribute('stroke-width','0.6'); }
+          const barEl=el('rect',{x:x1,y:by,width:bw,height:bh,rx:rr,fill:isCyl?'rgba(0,0,0,0.001)':tc,cursor:'grab'}); if(blk3D&&!isCyl){ barEl.setAttribute('stroke','rgba(0,0,0,0.25)'); barEl.setAttribute('stroke-width','0.6'); }
           barEl.style.touchAction='none';
           barEl.addEventListener('pointerdown',e=>{ if(e.button!==0)return; tlPointerDown(e,'move',lane.id,task.id); });
                               const taskHeaderG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
           svg.appendChild(taskHeaderG);
           taskHeaderG.appendChild(barEl);
-          const pctEl=task.pct>0?el('rect',{x:x1,y:by,width:bw*task.pct/100,height:bh,rx:blk3D?0:4,fill:darken(tc)}):null; if(pctEl) taskHeaderG.appendChild(pctEl);
+          const pctEl=task.pct>0?(isCyl?el('rect',{x:x1+ex,y:by,width:Math.max(0,(bw-2*ex)*task.pct/100),height:bh,fill:'rgba(0,0,0,0.28)'}):el('rect',{x:x1,y:by,width:bw*task.pct/100,height:bh,rx:rr,fill:darken(tc)})):null; if(pctEl) taskHeaderG.appendChild(pctEl);
           if(is3D&&!blk3D){ const gl=el('rect',{x:x1,y:by,width:bw,height:bh,rx:4,fill:'url(#g3d)'}); gl.style.pointerEvents='none'; taskHeaderG.appendChild(gl); }
           const hw=Math.min(8,bw/4);
-          [['resize-l',x1],['resize-r',x1+bw-hw]].forEach(([mode,hx])=>{ const h=el('rect',{x:hx,y:by,width:hw,height:bh,rx:blk3D?0:4,fill:blk3D?'rgba(0,0,0,0.001)':'rgba(0,0,0,0.13)',cursor:'ew-resize'}); h.style.touchAction='none'; h.addEventListener('pointerdown',e=>{e.stopPropagation();tlPointerDown(e,mode,lane.id,task.id);}); taskHeaderG.appendChild(h); });
+          [['resize-l',x1],['resize-r',x1+bw-hw]].forEach(([mode,hx])=>{ const h=el('rect',{x:hx,y:by,width:hw,height:bh,rx:rr,fill:blk3D?'rgba(0,0,0,0.001)':'rgba(0,0,0,0.13)',cursor:'ew-resize'}); h.style.touchAction='none'; h.addEventListener('pointerdown',e=>{e.stopPropagation();tlPointerDown(e,mode,lane.id,task.id);}); taskHeaderG.appendChild(h); });
 
           if(showTaskLabel){
             const tLay=taskLay(task);
@@ -2737,7 +2761,7 @@ function renderTimeline(){
               const dxEnd=Math.max(x1-16, LL+tLay2.dw+4);
               svg.appendChild(el('text',{x:dxEnd,y:by+bh/2+4,'text-anchor':'end','font-size':taskDateFontSize,'font-weight':tdW(),fill:tdCol('#999')},tf));
             } else {
-              let dxStart=(showTaskLabel&&taskLabelPos==='right')?tLay2.labelX+tLay2.tw+12:x1+bw+6+(blk3D?bd:0), dAnchor='start';
+              let dxStart=(showTaskLabel&&taskLabelPos==='right')?tLay2.labelX+tLay2.tw+12:x1+bw+6+(blk3D&&!isCyl?box+1:0), dAnchor='start';
               if(endChosen===3&&dxStart+tLay2.dw+4>VW){ // mode Texte, extension plafonnée : pas la place à droite (période déjà étendue au maximum) : la date passe à gauche de la barre, sinon est ramenée dans le cadre
                 if(x1-8-tLay2.dw>LL+4){ dxStart=x1-8; dAnchor='end'; } else dxStart=Math.max(LL+2,VW-4-tLay2.dw);
               }
@@ -2979,7 +3003,7 @@ function resetTimeScaleDefaults(){
 }
 function resetAfficherDefaults(){
   const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.checked=v; };
-  set('chk-3d', true); set('chk-3d-block', false); set('chk-title', true); set('chk-todayline', true); set('chk-todayline-vline', true); set('chk-todayline-hline', true); set('chk-todayline-circle', true); set('chk-todayline-date', false); set('chk-freezes', true); set('chk-holidays', false); set('chk-todayline-arrow', true); set('chk-taches-master', true); set('chk-lane-col', true); set('chk-dates', true); set('chk-task-label', true); set('chk-task-dash-dot', true); set('chk-jalons-master', true); set('chk-jalons-flags', true); set('chk-jalon-lines', true); set('chk-dash-dot', false);
+  set('chk-3d', true); d3Shape='round'; d3Depth=5; syncD3UI(); set('chk-title', true); set('chk-todayline', true); set('chk-todayline-vline', true); set('chk-todayline-hline', true); set('chk-todayline-circle', true); set('chk-todayline-date', false); set('chk-freezes', true); set('chk-holidays', false); set('chk-todayline-arrow', true); set('chk-taches-master', true); set('chk-lane-col', true); set('chk-dates', true); set('chk-task-label', true); set('chk-task-dash-dot', true); set('chk-jalons-master', true); set('chk-jalons-flags', true); set('chk-jalon-lines', true); set('chk-dash-dot', false);
   const d=document.querySelector('input[name="dates-pos"][value="right"]'); if(d) d.checked=true;
   const t=document.querySelector('input[name="task-label-pos"][value="left"]'); if(t) t.checked=true;
   const fl=document.querySelector('input[name="flag-type"][value="small"]'); if(fl) fl.checked=true;
@@ -3332,7 +3356,7 @@ function saveState() {
     defaultTaskJalonPalette,
     showTitle: document.getElementById('chk-title')?.checked,
     show3D: document.getElementById('chk-3d')?.checked,
-    show3DBlock: document.getElementById('chk-3d-block')?.checked,
+    d3Shape, d3Depth,
     showLaneCol: document.getElementById('chk-lane-col')?.checked,
     laneColW,
     showTodayLine: document.getElementById('chk-todayline')?.checked,
@@ -3413,7 +3437,7 @@ saveState._orig = function(){
       defaultTaskJalonPalette,
       showTitle: document.getElementById('chk-title')?.checked,
       show3D: document.getElementById('chk-3d')?.checked,
-      show3DBlock: document.getElementById('chk-3d-block')?.checked,
+      d3Shape, d3Depth,
     showLaneCol: document.getElementById('chk-lane-col')?.checked,
       laneColW,
       showTodayLine: document.getElementById('chk-todayline')?.checked,
@@ -3506,7 +3530,7 @@ function restoreSidebar(s) {
   setChk('chk-lane-col', s.showLaneCol);
   laneColW=Math.min(400,Math.max(80,+s.laneColW||130)); { const e=document.getElementById('lane-col-w'); if(e) e.value=laneColW; const v=document.getElementById('lane-col-w-val'); if(v) v.textContent=laneColW; }
   setChk('chk-3d', s.show3D ?? true);
-  setChk('chk-3d-block', s.show3DBlock ?? false);
+  d3Shape=s.d3Shape||'round'; d3Depth=s.d3Depth??5; syncD3UI();
   setChk('chk-todayline', s.showTodayLine);
   setChk('chk-todayline-vline', s.showTodayLineVline ?? true);
   setChk('chk-todayline-hline', s.showTodayLineHline ?? true);
@@ -5089,9 +5113,10 @@ function logoutApp() {
 }
 // ═══ VERSIONS : test = vX.Y.Z · test (un incrément par modification) ; prod = vX.Y (regroupe tous les incréments jusqu'à X.Y) ═══
 // À chaque réplication en prod : APP_VER passe à X.(Y+1).0 ; les incréments X.Y.n précédents forment alors l'entrée « V X.(Y+1) » de la prod.
-const APP_VER='5.4.4';
+const APP_VER='5.4.5';
 const HIST_RECENT=[ // du plus récent au plus ancien ; les versions jusqu'à 5.4 sont dans le HTML ci-dessous
-  {v:'5.4.4', items:["Nouveau : Affichage : « Tâches en bloc (3D) » : tâches en volume (face avant, dessus et côté), avec le Gantt en 3D."]},
+  {v:'5.4.5', items:["Modifié : Gantt en 3D : tâches en volume au choix Carré, Arrondi ou Cylindre, avec réglage de la profondeur (un seul bouton 3D)."]},
+  {v:'5.4.4', items:["Nouveau : Gantt en 3D : tâches en bloc (face avant, dessus et côté)."]},
   {v:'5.4.3', items:["Modifié : « Jours ouvrés dans la tâche » centrés dans la barre (à la suite du titre quand il est dans la barre)."]},
   {v:'5.4.2', items:["Nouveau : Affichage / Tâches : « Jours ouvrés dans la tâche » affiche, au centre de la barre, le nombre de jours ouvrés (hors week-ends et jours fériés français)."]},
   {v:'5.4.1', items:["Modifié : Préférences : « Langue et format des dates »."]}
@@ -5116,7 +5141,7 @@ function applyVersionInfo(){
   document.querySelectorAll('.app-ver-text').forEach(e=>{ e.textContent=appVerLabel(); });
   renderRecentHistory();
 }
-applyVersionInfo();
+applyVersionInfo(); syncD3UI();
 function openVersionHistory(){
   const el=document.getElementById('version-history-overlay');
   if(el) el.style.display='flex';
